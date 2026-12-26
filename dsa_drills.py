@@ -7,8 +7,10 @@
 
 Needs Python 3.9 or newer and nothing else. Press Ctrl+C to stop.
 
-Files: problems.json (the drills), index.html + app.js (the page), runner.py
-(runs your code), progress.json (your code, notes and progress - back this up).
+Files: problems.json (the drills), explanations.json (why each solution works),
+index.html + app.js (the page), runner.py (runs your code), progress.json (your
+code, notes and progress - back this up). online.js, pyworker.js and vercel.json
+are only for the website version.
 
 Your code runs as normal Python with your own permissions, so only run code
 you trust. The server answers this computer only.
@@ -17,7 +19,6 @@ import argparse
 import json
 import os
 import platform
-import re
 import signal
 import subprocess
 import sys
@@ -28,6 +29,8 @@ import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from runner import broken_rules
 
 HERE = Path(__file__).resolve().parent
 PROGRESS = HERE / "progress.json"
@@ -120,22 +123,6 @@ def check_code(problem, part, code):
         yield {"i": i, "res": res}
 
 
-# ---------- rules ----------
-
-STRING_OR_COMMENT = re.compile(
-    r"#[^\n]*"
-    r"|(?P<q>'''|\"\"\")(?:\\.|(?!(?P=q)).)*(?:(?P=q)|\Z)"
-    r"|'(?:\\.|[^'\\\n])*'?"
-    r'|"(?:\\.|[^"\\\n])*"?', re.S)
-
-
-def broken_rules(code, rules):
-    """Messages for the rules this code breaks; comments and strings don't count."""
-    bare = STRING_OR_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), code)
-    return [r["msg"] for r in rules
-            if bool(re.search(r["re"], bare)) != (r["mode"] == "require")]
-
-
 # ---------- progress ----------
 
 class Progress:
@@ -174,7 +161,8 @@ class Progress:
 
 # ---------- web server ----------
 
-PAGES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript")}
+PAGES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+         "/explanations.json": ("explanations.json", "application/json")}
 CSP = ("default-src 'none'; script-src 'self'; connect-src 'self'; "
        "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")

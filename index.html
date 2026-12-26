@@ -175,6 +175,8 @@ textarea.code{display:block;width:100%;min-height:300px;resize:vertical;border:0
 .cmp pre{margin:0;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:12.5px/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow-y:auto}
 .tmsg{color:var(--muted);font-size:14px;margin:4px 0 0 26px;white-space:pre-wrap}
 .sol pre{margin:0 0 10px;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:13px/1.5 var(--mono);overflow-x:auto}
+.why{margin:0 0 10px;max-width:70ch;font-size:15px;line-height:1.55}.why dt{font-weight:600;margin-top:10px}.why dd{margin:2px 0 0}
+.whyd summary{cursor:pointer;font-weight:600;padding:6px 0}.sol .by{font-size:13px}
 .sol p{margin:0 0 10px;color:var(--muted);font-size:14px;max-width:70ch}
 .note-box{width:100%;min-height:64px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:8px 10px;font-size:14px;margin-top:8px}
 .navf{display:flex;justify-content:space-between;gap:8px}
@@ -278,16 +280,18 @@ td.ex{font:13px var(--mono);color:var(--accent);overflow-wrap:anywhere}
 
   <section id="view-syntax" class="doc" hidden>
     <h2>How this works</h2>
-    <p class="lede">Each exercise asks for a function (or a class). Write it in the editor, then press Check: your code runs in the Python on this computer and is tested on several inputs. Where an exercise has parts (a) and (b), write both — usually a simple version, then a faster one.</p>
+    <p class="lede">Each exercise asks for a function (or a class). Write it in the editor, then press Check: Python runs your code and tests it on several inputs. Where an exercise has parts (a) and (b), write both — usually a simple version, then a faster one.</p>
     <div class="howto">
       <div><strong>Run</strong><p>Runs your code, then evaluates the Try line under the editor and shows its value along with anything you printed.</p></div>
       <div><strong>Check</strong><p>Tests your function on several inputs and shows what was expected next to what you returned. Tuples and lists count as the same.</p></div>
-      <div><strong>Speed tests</strong><p>Some parts include a large input that only an efficient approach finishes in time. The limit is short because Python here is fast. If yours is stopped, the approach is too slow — not wrong.</p></div>
+      <div><strong>Speed tests</strong><p>Some parts include a large input that only an efficient approach finishes in time. If yours is stopped, the approach is too slow — not wrong.</p></div>
       <div><strong>Rules</strong><p>Each part has rules about what to use or avoid (no <code>sorted()</code>, while loops only…). From level 2 on they stay hidden behind the nudge ladder — two guiding questions, then the hint, then the approach and rules — so you work out the idea yourself. Check still names any rule your code breaks. Comments and strings are ignored.</p></div>
       <div><strong>Solution</strong><p>Unlocks after your first Check on a part, so you always try first.</p></div>
       <div><strong>Trace</strong><p>Steps through the Try line one line at a time: the line about to run is highlighted, and the variables table marks what just changed (yellow) or appeared (blue). Once the solution unlocks, you can trace it too, or both side by side. Use ◀ ▶, the slider, or the arrow keys on a focused trace.</p></div>
-      <div><strong>Saving</strong><p>Code, notes and progress save to <code>progress.json</code> in the app's folder on this computer. Copy that file to back up or move your work.</p></div>
-      <div><strong>This Python</strong><p>Code runs in the full Python installed on this computer, so the whole standard library works, <code>nonlocal</code> included. Each run gets a fresh process and is stopped if it takes too long.</p></div>
+      <div class="only-mac"><strong>Saving</strong><p>Code, notes and progress save to <code>progress.json</code> in the app's folder on this computer. Copy that file to back up or move your work.</p></div>
+      <div class="only-mac"><strong>This Python</strong><p>Code runs in the full Python installed on this computer, so the whole standard library works, <code>nonlocal</code> included. Each run gets a fresh process and is stopped if it takes too long.</p></div>
+      <div class="only-web"><strong>Saving</strong><p>Code, notes and progress save in this browser, on this device only. Clearing the browser's site data erases them.</p></div>
+      <div class="only-web"><strong>This Python</strong><p>Code runs in this browser, in real Python that downloads on the first visit. It is slower than Python installed on a computer, and it is stopped if it takes too long.</p></div>
       <div><strong>Shortcuts</strong><p>Tab indents 4 spaces, Shift+Tab un-indents, Enter keeps the indent. Ctrl/⌘+Enter runs, Ctrl/⌘+Shift+Enter checks. Esc then Tab leaves the editor.</p></div>
     </div>
     <h3>Ready-made helpers</h3>

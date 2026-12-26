@@ -3,11 +3,14 @@
 dsa_drills.py starts this file, sends one JSON job on stdin and reads one JSON
 result back. A separate process per job means an infinite loop or a crash in
 your code can always be stopped without touching the app.
+
+The website version loads this same file in the browser and calls in_browser.
 """
 import builtins
 import io
 import json
 import os
+import re
 import signal
 import sys
 import types
@@ -88,13 +91,25 @@ def snapshot(frame):
     return out
 
 
-def main():
-    job = json.load(sys.stdin)
-    # Results leave on a private copy of stdout, so prints can't mix with them.
-    results = os.fdopen(os.dup(1), "w")
-    null = os.open(os.devnull, os.O_RDWR)
-    for fd in (0, 1, 2):
-        os.dup2(null, fd)
+STRING_OR_COMMENT = re.compile(
+    r"#[^\n]*"
+    r"|(?P<q>'''|\"\"\")(?:\\.|(?!(?P=q)).)*(?:(?P=q)|\Z)"
+    r"|'(?:\\.|[^'\\\n])*'?"
+    r'|"(?:\\.|[^"\\\n])*"?', re.S)
+
+
+def broken_rules(code, rules):
+    """Messages for the rules this code breaks; comments and strings don't count."""
+    bare = STRING_OR_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), code)
+    return [r["msg"] for r in rules
+            if bool(re.search(r["re"], bare)) != (r["mode"] == "require")]
+
+
+def run_job(job, send, timer):
+    """Run one job and send its result once. timer(phase, seconds, cpu) starts the clock for a phase.
+
+    On your Mac, send ends the process. In the browser the page stops the worker instead.
+    """
     out = Capture()
     sys.stdout = sys.stderr = out
     builtins.input = no_input
@@ -107,12 +122,10 @@ def main():
         r.update(phase=phase[0], out=out.value())
         if mode == "trace":
             r["steps"] = steps
-        results.write(json.dumps(r))
-        results.flush()
-        os._exit(0)
+        send(r)
 
-    signal.signal(signal.SIGALRM, lambda *a: finish(timeout=True))
-    signal.signal(signal.SIGPROF, lambda *a: finish(timeout=True))
+    def clock(seconds, cpu=False):
+        timer(phase[0], seconds, cpu, finish)
 
     helpers = types.ModuleType("dsa_helpers")
     exec(compile(job["helpers"], "<helpers>", "exec"), helpers.__dict__)
@@ -129,28 +142,29 @@ def main():
             if len(steps) >= job["max_steps"]:
                 sys.settrace(None)
                 finish(capped=True)
+                return None
             steps.append({"line": frame.f_lineno, "fn": code.co_name,
                           "vars": snapshot(frame), "o": len(out.text)})
         return tracer
 
     try:
-        signal.setitimer(signal.ITIMER_REAL, job["load_limit"])
+        clock(job["load_limit"])
         exec(compile(job["code"], CODE, "exec"), env)
         phase[0] = "call"
-        signal.setitimer(signal.ITIMER_REAL, 0)
+        clock(0)
         if not job["expr"].strip():
-            finish()
+            return finish()
         call = compile(job["expr"].strip(), EXPR, "eval")
         # Speed tests count processor time, so a busy Mac doesn't fail them.
-        timer = signal.ITIMER_PROF if job.get("cpu") else signal.ITIMER_REAL
-        signal.setitimer(timer, job["limit"])
+        cpu = bool(job.get("cpu"))
+        clock(job["limit"], cpu)
         if mode == "trace":
             sys.settrace(tracer)
         try:
             value = eval(call, env)
         finally:
             sys.settrace(None)
-        signal.setitimer(timer, 0)
+        clock(0, cpu)
         r = {"val": repr(value)}
         if mode == "test":
             r["ok"] = bool(helpers.same_value(value, eval(job["expect"], dict(vars(helpers)))))
@@ -160,4 +174,45 @@ def main():
     finish(**r)
 
 
-main()
+def in_browser(text, post):
+    """One job from pyworker.js. post(kind, ...) sends a message to the page."""
+    job, sent = json.loads(text), []
+    if job["mode"] == "rules":
+        return post("result", json.dumps(broken_rules(job["code"], job["rules"])))
+
+    def send(r):
+        if not sent:
+            sent.append(1)
+            post("result", json.dumps(r))
+
+    keep = sys.stdout, sys.stderr, builtins.input, sys.getrecursionlimit()
+    try:
+        run_job(job, send, lambda phase, seconds, cpu, finish: post("timer", phase, seconds))
+    finally:
+        sys.stdout, sys.stderr, builtins.input = keep[:3]
+        sys.setrecursionlimit(keep[3])
+
+
+def main():
+    job = json.load(sys.stdin)
+    # Results leave on a private copy of stdout, so prints can't mix with them.
+    results = os.fdopen(os.dup(1), "w")
+    null = os.open(os.devnull, os.O_RDWR)
+    for fd in (0, 1, 2):
+        os.dup2(null, fd)
+
+    def send(r):
+        results.write(json.dumps(r))
+        results.flush()
+        os._exit(0)
+
+    def timer(phase, seconds, cpu, finish):
+        for sig in (signal.SIGALRM, signal.SIGPROF):
+            signal.signal(sig, lambda *a: finish(timeout=True))
+        signal.setitimer(signal.ITIMER_PROF if cpu else signal.ITIMER_REAL, seconds)
+
+    run_job(job, send, timer)
+
+
+if __name__ == "__main__":
+    main()

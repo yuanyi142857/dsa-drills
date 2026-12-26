@@ -3884,7 +3884,7 @@
    "text": "Return the coins used to pay <code>amount</code> by always taking the biggest coin that fits (coins are given largest first).",
    "starter": "def make_change(amount, coins):\n    \"\"\"make_change(68, [25, 10, 5, 1]) -> [25, 25, 10, 5, 1, 1, 1]\"\"\"\n    pass\n",
    "example": "make_change(68, [25, 10, 5, 1])\n[25, 25, 10, 5, 1, 1, 1]   (7 coins)",
-   "hint": "This works for 25/10/5/1 because each coin is worth at least twice the next — unlike 5/4/1 in Fewest Coins.",
+   "hint": "Greedy works for 25, 10, 5 and 1, because small coins can always be swapped for a bigger one without using more coins. It fails for some other sets, such as 5, 4 and 1 in Fewest Coins.",
    "parts": [
     {
      "key": "",

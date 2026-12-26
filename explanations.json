@@ -1,0 +1,1100 @@
+{
+ "1": {
+  "idea": "A dictionary maps each letter to how many times you have seen it.",
+  "why": "Go through the word once. A new letter starts at 1, and a letter you already have goes up by 1. Python dictionaries keep the order in which keys were added, so looping over <code>counts.items()</code> gives first-seen order. Part (b) does the same thing in one line, because <code>counts.get(ch, 0)</code> returns 0 for a new letter.",
+  "cost": "O(n) time for n letters, and O(d) space for d different letters.",
+  "trap": "Writing <code>counts[ch] += 1</code> for a new letter raises a KeyError, because there is no old value to add to."
+ },
+ "2": {
+  "idea": "The answer is the first item that already appeared earlier in the list.",
+  "why": "Part (a) fixes a position <code>j</code> and looks at every earlier position <code>i</code>. Because <code>j</code> moves left to right, the first match found is the earliest second copy. Part (b) replaces the inner loop with a set, which answers \"have I seen this?\" in about one step.",
+  "cost": "(a) O(n²) time and O(1) space. (b) O(n) time and O(n) space.",
+  "trap": "Putting the first copy in the outer loop. For <code>[1, 2, 2, 1]</code> that returns 1, but 2 repeats first."
+ },
+ "3": {
+  "idea": "For a price p, the only possible partner is <code>budget - p</code>.",
+  "why": "Part (a) tries every pair once by starting <code>j</code> at <code>i + 1</code>. Part (b) walks the list once and keeps a dictionary from each earlier price to its position. If the partner is already in it, the pair is complete. The partner was seen earlier, so its position comes first in the answer.",
+  "cost": "(a) O(n²) time and O(1) space. (b) O(n) time and O(n) space.",
+  "trap": "Adding the current price to the dictionary before looking for its partner. Then a price of 5 could pair with itself for a budget of 10."
+ },
+ "4": {
+  "idea": "Store the total of the first i numbers, so any stretch is a difference of two totals.",
+  "why": "<code>prefix[i]</code> is the sum of the first i numbers, and it starts with 0. The total of positions i to j is everything up to and including j, minus everything before i. That is <code>prefix[j + 1] - prefix[i]</code>. The two parts build the same list with different loops.",
+  "cost": "O(n) time and space to build. Each <code>range_sum</code> is O(1).",
+  "trap": "Using <code>prefix[j] - prefix[i]</code>, which leaves out the number at position j."
+ },
+ "5": {
+  "idea": "Two words match when every letter has the same count in both.",
+  "why": "Part (a) builds one dictionary per word and compares them. Dictionaries are equal when they have the same keys with the same values, in any order. Part (b) uses 26 counters. One word adds and the other subtracts, so a match leaves every counter at 0.",
+  "cost": "O(n + m) time for word lengths n and m. The space is O(1), because there are at most 26 letters.",
+  "trap": "Comparing sets of letters. <code>aab</code> and <code>abb</code> have the same set but different counts."
+ },
+ "6": {
+  "idea": "The remainder <code>x % k</code> is the bucket number.",
+  "why": "Make all k empty lists first, so that buckets with no numbers still appear. Then append each number to its bucket. Going through the numbers in order keeps the original order inside each bucket.",
+  "cost": "O(n + k) time and space.",
+  "trap": "Creating buckets only when they are needed, which leaves out the empty ones. <code>dict.fromkeys(range(k), [])</code> is also wrong, because all the keys share one list."
+ },
+ "7": {
+  "idea": "A streak can be counted by starting at its smallest day.",
+  "why": "Part (a) sorts, so days in a streak become neighbours. It skips repeats, adds 1 when the next day follows, and restarts at 1 otherwise. Part (b) puts the days in a set and counts upward only from a day whose previous day is missing. Each streak is therefore walked once.",
+  "cost": "(a) O(n log n) time because of the sort. (b) O(n) time and O(n) space.",
+  "trap": "In (b), counting from every day. One long streak then takes O(n²) steps. In (a), letting a repeated day reset the streak."
+ },
+ "8": {
+  "idea": "Compare the outside letters and move inward.",
+  "why": "First remove the spaces, so that positions match up. Part (a) compares position <code>i</code> with its mirror <code>n - 1 - i</code> for the first half of the text. Part (b) keeps two pointers that move toward each other. One mismatch is enough to return False.",
+  "cost": "O(n) time, and O(n) space for the copy without spaces.",
+  "trap": "Using <code>n - i</code> as the mirror position. For i = 0 that is past the end of the string."
+ },
+ "9": {
+  "idea": "Keep the non-zero numbers in order and fill the rest with zeros.",
+  "why": "Part (a) builds a new list and counts the zeros. Part (b) uses a <code>write</code> index. Every non-zero number is copied to <code>nums[write]</code>. <code>write</code> never gets ahead of the reading position, so no unread number is overwritten. The remaining places are then set to 0.",
+  "cost": "O(n) time for both. (a) uses O(n) extra space and (b) uses O(1).",
+  "trap": "Removing items from a list while looping over it. The loop then skips some items."
+ },
+ "10": {
+  "idea": "The smallest remaining item is always at the front of one of the two lists.",
+  "why": "Compare the two front items, take the smaller one, and move that pointer. When one list is finished, everything left in the other is already sorted and is at least as large as the output so far, so it can be added in one go.",
+  "cost": "O(n + m) time and space.",
+  "trap": "Forgetting the leftover items after the loop ends."
+ },
+ "11": {
+  "idea": "In a sorted list, moving the left pointer raises the sum and moving the right pointer lowers it.",
+  "why": "Part (a) checks every pair. Part (b) starts at the two ends. If the sum is below the target, the left value is already with its largest possible partner, so no other pair with it can be closer. It can be dropped. The same reasoning drops the right value when the sum is too large.",
+  "cost": "(a) O(n²) time. (b) O(n) time. Both use O(1) space.",
+  "trap": "Comparing <code>s - target</code> without <code>abs</code>. A sum far below the target would then look best."
+ },
+ "12": {
+  "idea": "Neighbouring windows share all but two numbers.",
+  "why": "Part (a) adds up each window from scratch. Part (b) adds up the first window once. After that, each step adds the number that enters and subtracts the one that leaves.",
+  "cost": "(a) O(n·k) time. (b) O(n) time. Both use O(1) space.",
+  "trap": "Starting <code>best</code> at 0. If all the numbers are negative, the answer would wrongly be 0."
+ },
+ "13": {
+  "idea": "Keep a window that never contains a repeated character.",
+  "why": "Part (a) starts from each position and goes right until a repeat. Part (b) keeps a set of the characters in the window. When the new character is already inside, characters are removed from the left until it is gone. Each character is added once and removed at most once.",
+  "cost": "(a) O(n²) time. (b) O(n) time. The set holds at most the number of different characters.",
+  "trap": "Removing only one character from the left. The repeated one may be further inside, so this needs a <code>while</code>, not an <code>if</code>."
+ },
+ "14": {
+  "idea": "All the numbers are positive, so a longer window has a larger total.",
+  "why": "Add days on the right. While the total reaches the goal, record the length and drop the leftmost day to look for something shorter. Once the total falls below the goal, only adding more days can help. Each day enters and leaves once.",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Using <code>if</code> instead of <code>while</code> to shrink the window. One large day may allow several days to be dropped. The method also needs positive numbers."
+ },
+ "15": {
+  "idea": "Undo removes the most recent letter, and \"last in, first out\" is what a stack does.",
+  "why": "<code>type x</code> pushes the letter, which is found at position 5 of the command. <code>undo</code> pops, but only if the stack isn't empty. After each command, join the stack to get the text.",
+  "cost": "Each command takes O(length of the text), because of the join. The push or pop itself is O(1).",
+  "trap": "Calling <code>pop()</code> on an empty list, which raises an IndexError."
+ },
+ "16": {
+  "idea": "The bracket that must close next is the one opened most recently.",
+  "why": "Push each opener. For each closer, pop the top and check that it is the matching opener. If the stack is empty at that moment, there is nothing to close. At the end, anything left on the stack was never closed.",
+  "cost": "O(n) time and O(n) space.",
+  "trap": "Counting openers and closers only. <code>([)]</code> has equal counts but the wrong order. Another common slip is to return True without checking that the stack is empty."
+ },
+ "17": {
+  "idea": "Popping a stack returns the letters in reverse order.",
+  "why": "Split the text at single spaces. For each word, push all its letters and pop them into a new string. The words stay in their order because they are handled one at a time, and <code>\" \".join</code> puts the spaces back.",
+  "cost": "O(n) letters are pushed and popped. Building strings with <code>+=</code> can take longer for very long words, and collecting the letters in a list avoids that.",
+  "trap": "Reversing the whole sentence, which reverses the order of the words too."
+ },
+ "18": {
+  "idea": "A queue models the line: people leave from the front and rejoin at the back.",
+  "why": "Each turn takes the front person, counts one purchase, and lowers their need. At 0 they are finished and the turn number is recorded. Otherwise they go to the back. Both parts do the same thing. Part (b) uses a <code>deque</code>, because <code>list.pop(0)</code> has to shift every other person.",
+  "cost": "With T tickets in total and n people: (a) O(T·n) time, (b) O(T) time.",
+  "trap": "Counting a turn only when someone finishes. Every purchase is a turn."
+ },
+ "19": {
+  "idea": "A building waits until a taller one appears, and one tall building can answer several waiting ones.",
+  "why": "Part (a) looks right from each building. Part (b) keeps a stack of positions still waiting. Their heights never increase from bottom to top. A new building pops every shorter one and gives it the distance <code>i - j</code>. Positions left at the end keep the answer 0.",
+  "cost": "(a) O(n²) time. (b) O(n) time, because each position is pushed and popped at most once.",
+  "trap": "Popping buildings of equal height. The next one must be strictly taller."
+ },
+ "20": {
+  "idea": "An operator always applies to the two most recent results.",
+  "why": "Push numbers as you read them. At an operator, pop the right operand first and then the left one, and push the result. When the expression ends, one value is left on the stack, and it is the answer.",
+  "cost": "O(n) time and space for n tokens.",
+  "trap": "Mixing up the order. In <code>8 2 -</code>, the first pop gives 2, so the answer is <code>a - b</code> = 6, not -6."
+ },
+ "21": {
+  "idea": "Each guess removes at least half of the numbers that are left.",
+  "why": "Guess the middle of <code>lo</code> to <code>hi</code>. If it is too high, the secret is below it, so <code>hi = g - 1</code>. If it is too low, <code>lo = g + 1</code>. Starting with 100 numbers, at most 50, 25, 12, 6, 3 and 1 remain after each guess, so 7 guesses are enough. The parts differ only in the loop they use.",
+  "cost": "O(log n) guesses.",
+  "trap": "Setting <code>hi = g</code> or <code>lo = g</code>. The guess has already been ruled out, and keeping it can make the loop run forever."
+ },
+ "22": {
+  "idea": "Binary search for the first position whose value is not less than x.",
+  "why": "Everything before <code>lo</code> is less than x, and everything from <code>hi</code> on is at least x. The middle value decides which side to extend. When <code>lo == hi</code>, the two sides meet at the answer. <code>hi</code> starts at <code>len(nums)</code> because x may belong at the very end.",
+  "cost": "O(log n) time and O(1) space.",
+  "trap": "Writing <code>hi = mid - 1</code>. The middle position itself may be the answer."
+ },
+ "23": {
+  "idea": "Two \"where would it go\" searches find both ends of the run of x.",
+  "why": "<code>left(x)</code> is the first position with a value of at least x. If that position is past the end or holds something else, x is missing. For whole numbers, <code>left(x + 1)</code> is the first position after all the copies of x, so the last copy is one before it.",
+  "cost": "O(log n) time and O(1) space.",
+  "trap": "Finding one copy and walking outward. With many equal values that takes O(n) time."
+ },
+ "24": {
+  "idea": "Squares grow with m, so \"m·m ≤ n\" is true up to the answer and false after it.",
+  "why": "Keep a range that contains the answer. If <code>mid * mid &lt;= n</code>, then <code>mid</code> works and the answer is at least <code>mid</code>. Otherwise the answer is smaller. The <code>+ 1</code> rounds the middle up, so that <code>lo = mid</code> always makes progress.",
+  "cost": "O(log n) time and O(1) space.",
+  "trap": "Rounding the middle down with <code>lo = mid</code>. When <code>hi</code> is <code>lo + 1</code>, the middle equals <code>lo</code> and the loop never ends."
+ },
+ "25": {
+  "idea": "If a capacity works, every larger capacity works too.",
+  "why": "The helper loads boxes greedily and starts a new trip only when the next box doesn't fit, which uses the fewest trips. The capacity must be at least the heaviest box, and the total weight always works. Part (a) tries capacities one at a time. Part (b) binary searches for the first one that needs at most <code>trips</code> trips.",
+  "cost": "With total weight W: (a) up to O(n·W) time, (b) O(n log W) time.",
+  "trap": "Starting the search at 0 or 1. A capacity below the heaviest box can't carry it, and the helper would give a wrong count."
+ },
+ "26": {
+  "idea": "A list is reached through its head, and each node knows only the next one.",
+  "why": "A dummy node gives the first real node something to attach to, so the first value needs no special case. <code>tail</code> always points at the last node, so adding is one step. The other two functions walk along <code>next</code> until they reach <code>None</code>.",
+  "cost": "O(n) time for each function.",
+  "trap": "Returning <code>dummy</code> instead of <code>dummy.next</code>, which leaves an extra 0 at the front."
+ },
+ "27": {
+  "idea": "Changing a linked list means changing the <code>next</code> of the node before the change.",
+  "why": "<code>push_front</code> makes a node that points at the old head. <code>insert_after</code> finds the target and puts the new node between it and the following one. <code>delete</code> handles the head separately, because no node comes before it. Otherwise it stops one node early and skips over the node to be removed.",
+  "cost": "<code>push_front</code> is O(1). The other two are O(n).",
+  "trap": "In <code>insert_after</code>, setting <code>cur.next</code> to the new node before saving the old <code>cur.next</code>. That loses the rest of the list. Passing <code>cur.next</code> into <code>Node(...)</code> avoids it."
+ },
+ "28": {
+  "idea": "Turn each arrow around, one node at a time.",
+  "why": "Part (a) copies the values and builds a new list by pushing each one to the front. Part (b) keeps the nodes. It saves the next node, points the current one back at <code>prev</code>, and moves both pointers on. At the end <code>prev</code> is the old last node, which is the new head.",
+  "cost": "O(n) time for both. (a) uses O(n) extra space and (b) uses O(1).",
+  "trap": "Changing <code>cur.next</code> before saving it. The rest of the list is then unreachable."
+ },
+ "29": {
+  "idea": "When one pointer moves twice as fast, the other is at the middle when it finishes.",
+  "why": "Part (a) counts the nodes and walks <code>n // 2</code> steps, which gives the second middle for an even length. Part (b) moves <code>slow</code> one step and <code>fast</code> two steps. When <code>fast</code> reaches the end, <code>slow</code> has gone half as far.",
+  "cost": "O(n) time and O(1) space for both. (b) needs only one pass.",
+  "trap": "Checking only <code>fast is not None</code>. Then <code>fast.next.next</code> fails when <code>fast</code> is the last node."
+ },
+ "30": {
+  "idea": "A list with a loop never reaches <code>None</code>, so some node must come up again.",
+  "why": "Part (a) stores the nodes it has visited and stops at a repeat. Part (b) uses a slow and a fast pointer. Inside a loop, the gap between them shrinks by one each step, so they must meet. Without a loop, the fast one reaches the end.",
+  "cost": "O(n) time for both. (a) uses O(n) space and (b) uses O(1).",
+  "trap": "Comparing values instead of nodes. Two different nodes can hold the same value."
+ },
+ "31": {
+  "idea": "Keep attaching whichever front node is smaller.",
+  "why": "This is the merge of two sorted lists, done by changing <code>next</code> pointers. The dummy node avoids a special case for the first node. When one list runs out, the rest of the other is already linked and sorted, so one assignment attaches it.",
+  "cost": "O(n + m) time and O(1) extra space.",
+  "trap": "Forgetting to move <code>tail</code>. Each new node then overwrites the previous one."
+ },
+ "32": {
+  "idea": "The answer for n is one item combined with the answer for n − 1.",
+  "why": "Part (a) uses loops. In part (b), <code>countdown(n)</code> puts <code>n</code> in front of the countdown from <code>n - 1</code>, and stops at 0. <code>triangle(n)</code> puts the longest row after the smaller triangle, so the rows come out in growing order.",
+  "cost": "Part (a) handles n items once each. Part (b) copies the list at every level, so it copies O(n²) items in total and uses O(n) calls on the stack.",
+  "trap": "Leaving out the base case. The calls then never stop, and Python raises a RecursionError."
+ },
+ "33": {
+  "idea": "Square the answer for half the exponent.",
+  "why": "Part (a) multiplies n times. Part (b) computes <code>power(x, n // 2)</code> once and squares it. When n is odd, one factor is missing, so it multiplies by x once more. The exponent halves each time, so few multiplications are needed.",
+  "cost": "(a) O(n) multiplications. (b) O(log n) multiplications.",
+  "trap": "Calling <code>power(x, n // 2)</code> twice instead of saving the result. That goes back to O(n) multiplications."
+ },
+ "34": {
+  "idea": "Each item is either in the subset or not.",
+  "why": "At item <code>i</code>, add it to the path and decide the rest, then remove it and decide the rest again. After all the items are decided, the path is one subset. There are two choices for each of n items, so there are 2ⁿ subsets.",
+  "cost": "O(n·2ⁿ) time, because each subset is copied. The recursion is n deep.",
+  "trap": "Saving <code>path</code> instead of <code>path[:]</code>. Every saved entry would be the same list, which is empty at the end."
+ },
+ "35": {
+  "idea": "Fill the positions one at a time with any character not used yet.",
+  "why": "<code>used</code> marks the characters already in the path. After trying one, both changes are undone so that the next choice starts from the same state. This is called backtracking.",
+  "cost": "O(n·n!) time, since there are n! orderings of length n. The recursion is n deep.",
+  "trap": "Undoing only one of the two changes. The path and <code>used</code> must always agree."
+ },
+ "36": {
+  "idea": "Use the coins in one fixed order, so that each combination is built only once.",
+  "why": "With the coins sorted from largest to smallest, <code>start</code> stops the search from going back to a bigger coin. Passing <code>i</code> rather than <code>i + 1</code> allows the same coin again. A coin that is larger than what is left is skipped.",
+  "cost": "The time grows with the number of combinations, which can be exponential. The depth is at most <code>amount</code> divided by the smallest coin.",
+  "trap": "Starting the inner loop at 0 every time. That lists 2 + 1 and 1 + 2 as different ways."
+ },
+ "37": {
+  "idea": "The answer for a tree comes from the answers for its two subtrees.",
+  "why": "An empty tree counts as 0 in all three functions. For the count and the sum, add both sides and this node. For the height, take the taller side and add 1 for this level.",
+  "cost": "O(n) time, because each node is visited once. The recursion depth is the height of the tree.",
+  "trap": "Checking <code>root.left</code> without handling <code>None</code> first. The base case for an empty tree makes those checks unnecessary."
+ },
+ "38": {
+  "idea": "All three walks visit the same nodes, and only the moment of recording differs.",
+  "why": "Preorder records the node before its subtrees, inorder between them, and postorder after them. In a binary search tree, inorder gives the values in sorted order.",
+  "cost": "Each node is recorded once. Joining lists with <code>+</code> copies values at each level, so the time is O(n·h) for height h. Appending to one shared list makes it O(n).",
+  "trap": "Changing the order of the recursive calls. Left always comes before right in these three walks."
+ },
+ "39": {
+  "idea": "A queue visits nodes in the order they were found, which is level by level.",
+  "why": "When a level starts, the queue holds exactly that level's nodes. Reading <code>len(q)</code> first tells you how many to take. Their children join the back and form the next level.",
+  "cost": "O(n) time. The queue holds at most two neighbouring levels.",
+  "trap": "Looping with <code>while q</code> inside the level. It would mix the children into the same row."
+ },
+ "40": {
+  "idea": "At every node, one comparison tells you which side to go to.",
+  "why": "Smaller values go left and the others go right. Inserting follows the path to an empty place and puts the new node there. The search follows the same path and records the values. Part (a) uses recursion and part (b) uses a loop.",
+  "cost": "O(h) steps for a tree of height h. That is about log n for a balanced tree, and n when the values arrive in sorted order.",
+  "trap": "In the recursive insert, forgetting to assign the result with <code>root.left = ...</code>. The new node is then never attached."
+ },
+ "41": {
+  "idea": "Every node must fit the limits set by all of its ancestors, not only by its parent.",
+  "why": "Part (a) uses the fact that an inorder walk of a search tree is strictly increasing. Part (b) passes down the allowed range. Going left makes the node's value the new upper limit, and going right makes it the new lower limit.",
+  "cost": "O(n) time. (a) stores n values, and (b) uses only the recursion depth.",
+  "trap": "Comparing each node only with its two children. A value deep in the left subtree can still be larger than the root."
+ },
+ "42": {
+  "idea": "Keep only three scores, and drop the smallest when a fourth arrives.",
+  "why": "Part (a) sorts a short list each time. Part (b) keeps a min-heap, whose smallest item is always on top. After a push, a heap of four pops its smallest, and the three largest remain. A score that was dropped can never return to the top three.",
+  "cost": "Both take O(n) time here, because 3 is a constant. For the top k, the heap needs O(log k) per score to update, and printing a snapshot costs O(k log k).",
+  "trap": "Appending the same list each time without copying it. Later changes would alter the earlier snapshots."
+ },
+ "43": {
+  "idea": "Each new search start finds exactly one whole group.",
+  "why": "Record every friendship in both directions. Starting from an unvisited person, a search marks everyone who can be reached, which is the whole group. The number of times you need a new start is the number of groups. Part (a) uses depth-first search and part (b) uses breadth-first search.",
+  "cost": "O(V + E) time and space for V people and E friendships.",
+  "trap": "Adding each friendship in one direction only. The search can then miss people in the same group."
+ },
+ "44": {
+  "idea": "Count an island when you first touch it, then mark all of it.",
+  "why": "The two loops look at every cell. An unvisited <code>#</code> is a new island, and <code>fill</code> marks every <code>#</code> connected to it. Later cells of that island are skipped. <code>fill</code> checks the edges, the character and the visited set before doing anything.",
+  "cost": "O(rows · cols) time and space.",
+  "trap": "Marking a cell after the recursive calls instead of before. Two neighbouring cells would then call each other forever."
+ },
+ "45": {
+  "idea": "Breadth-first search reaches cells in order of distance.",
+  "why": "The queue starts with S at distance 0. Each step takes the oldest entry and adds its unvisited open neighbours at distance d + 1. All cells at distance d leave the queue before any at d + 1, so the first arrival at E is a shortest route.",
+  "cost": "O(rows · cols) time and space.",
+  "trap": "Marking cells as seen when they leave the queue instead of when they enter. The same cell can then be added many times."
+ },
+ "46": {
+  "idea": "An item with no unfinished rules pointing at it can go on now.",
+  "why": "Count the rules that point at each item. Take any item with a count of 0, add it to the order, and lower the counts of the items it points to. In a loop, every item waits for another, so none ever reaches 0. If the order is shorter than the list of items, there is a loop.",
+  "cost": "O(V + E) time and space for V items and E rules.",
+  "trap": "Forgetting to check for leftover items. The function would return an incomplete order instead of <code>None</code>."
+ },
+ "47": {
+  "idea": "Every sequence ends with a hop of 1 or a hop of 3.",
+  "why": "The sequences that reach step n are those that reach n − 1 plus those that reach n − 3. There is one way to stay at step 0, which is to make no hop. Part (a) follows this rule directly but solves the same steps many times. Part (b) fills a table from the bottom, so each step is computed once.",
+  "cost": "(a) Exponential time. (b) O(n) time and space.",
+  "trap": "Writing <code>ways[i - 3]</code> without checking <code>i &gt;= 3</code>. A negative index reads from the end of the list in Python."
+ },
+ "48": {
+  "idea": "The last move into a cell came from above or from the left.",
+  "why": "So the count for a cell is the sum of those two counts. The start has 1 path, and a wall has 0, which also stops paths through it. Going row by row makes sure both neighbours are ready.",
+  "cost": "O(rows · cols) time and space. One row is enough if you want to save memory.",
+  "trap": "Setting the start to 1 without checking whether it is a wall. The solution checks for <code>#</code> first."
+ },
+ "49": {
+  "idea": "Taking the biggest coin first can block a better combination.",
+  "why": "With coins 5, 4 and 1 and an amount of 8, greedy pays 5 + 1 + 1 + 1, but 4 + 4 needs only two coins. Part (b) tries every coin as the last one. The rest, <code>a - c</code>, is a smaller amount whose best answer is already known. Amounts that can't be made stay at infinity.",
+  "cost": "(a) O(c log c) for sorting c coins, plus one step per coin used. (b) O(amount · c) time and O(amount) space.",
+  "trap": "Trusting greedy because it works for everyday coins. It is correct only for some sets of coins."
+ },
+ "50": {
+  "idea": "For each item, compare the best value without it and with it.",
+  "why": "Part (a) tries both choices for every item. Part (b) keeps the best value for each capacity. When an item is added, <code>best[c - w] + v</code> must refer to the state before this item. Going from high to low capacity guarantees that, because the smaller capacities have not been updated yet.",
+  "cost": "(a) O(2ⁿ) time. (b) O(n · capacity) time and O(capacity) space.",
+  "trap": "Going from low to high capacity in (b). The same item could then be packed several times."
+ },
+ "51": {
+  "idea": "Each pass moves the largest remaining item to the end.",
+  "why": "Swapping neighbours carries the biggest value to the right, so after pass p the last p items are final and can be skipped. Part (b) notes whether a pass made any swap. If it made none, every neighbour pair is in order, so the whole list is sorted.",
+  "cost": "O(n²) time. (b) takes O(n) time on a list that is already sorted, apart from the snapshots.",
+  "trap": "Appending <code>a</code> instead of <code>a[:]</code>. All the snapshots would then show the final list."
+ },
+ "52": {
+  "idea": "Selection picks the next smallest item. Insertion puts the next item into the sorted part.",
+  "why": "Selection sort scans the unsorted part for its smallest item and swaps it to the front, so the first i items are final. Insertion sort shifts larger items one place to the right until there is room for the current item. Its front part is sorted but not final.",
+  "cost": "Both take O(n²) time. Insertion sort takes only O(n) time when the list is already sorted. Selection sort always makes about n²/2 comparisons.",
+  "trap": "In insertion sort, forgetting to save <code>key</code> first. The first shift overwrites it."
+ },
+ "53": {
+  "idea": "Two sorted halves are easy to combine.",
+  "why": "Split until each list has 0 or 1 items, which is always sorted. Then merge pairs of sorted lists on the way back up. Using <code>&lt;=</code> in the merge takes equal items from the left half first, so their original order is kept.",
+  "cost": "O(n log n) time: there are about log₂ n levels, and each one merges n items. O(n) extra space.",
+  "trap": "A base case that handles only one item. An empty list would then split forever."
+ },
+ "54": {
+  "idea": "After partitioning, the pivot is in its final place.",
+  "why": "<code>i</code> marks where the next small item goes. Every item smaller than the pivot is swapped to <code>i</code>. In the end, everything before <code>i</code> is smaller than the pivot, so swapping the pivot there splits the list correctly. The two sides are then sorted in the same way.",
+  "cost": "O(n log n) time on average. O(n²) in the worst case, for example on a sorted list with the last item as pivot.",
+  "trap": "Including the pivot position in a recursive call. The range may then never get smaller."
+ },
+ "55": {
+  "idea": "If you know how many of each rating there are, you can write the sorted list directly.",
+  "why": "Count each rating in a list indexed by the rating. Then go from 1 to <code>top</code> and add each rating as many times as it was counted. No two items are ever compared.",
+  "cost": "O(n + top) time and space. It is a good choice when <code>top</code> isn't much larger than n.",
+  "trap": "Making the list only <code>top</code> long. Index <code>top</code> needs <code>top + 1</code> places."
+ },
+ "56": {
+  "idea": "Put the whole ordering rule in one comparison function.",
+  "why": "<code>before(x, y)</code> compares scores first, and compares names only when the scores are equal. Any correct sort then works. This one is a merge sort that calls <code>before</code> instead of <code>&lt;=</code>.",
+  "cost": "O(n log n) time and O(n) space.",
+  "trap": "Using <code>x[1] &gt; y[1] or x[0] &lt;= y[0]</code>. It lets the name decide even when the scores differ."
+ },
+ "57": {
+  "idea": "After sorting by start, a booking can only overlap the last merged one.",
+  "why": "Everything merged earlier ended before the last merged booking started, and the new booking starts even later. If it starts at or before the last end, extend that end. Otherwise it begins a new block.",
+  "cost": "O(n log n) time for the sort, then O(n).",
+  "trap": "Setting the end to <code>e</code> without <code>max</code>. A short booking inside a long one would make the long one shorter."
+ },
+ "58": {
+  "idea": "Free time is what is left between the merged busy times.",
+  "why": "It doesn't matter who is busy, so put both lists together and merge the overlaps. Then keep <code>t</code>, the time from which both are free. If the next busy block starts after <code>t</code>, the gap between them is free. After the last block, check the time up to <code>end</code>.",
+  "cost": "O(n log n) time for n busy times in total.",
+  "trap": "Forgetting the gap after the last busy block, or the one before the first."
+ },
+ "59": {
+  "idea": "The number of rooms needed is the largest number of meetings going on at once.",
+  "why": "Which meeting ends doesn't matter, only when a room becomes free. For each start, first release a room for every meeting that has ended by then, and then take one. The highest count along the way is the answer.",
+  "cost": "O(n log n) time for the two sorts.",
+  "trap": "Using <code>&lt;</code> instead of <code>&lt;=</code> when freeing rooms. A meeting that ends at 12 must free its room for one that starts at 12."
+ },
+ "60": {
+  "idea": "The talk that ends first leaves the most time for the others.",
+  "why": "Part (a) can pick a very long talk because it starts early, and lose several short ones. In part (b), take any best plan and replace its first talk with the one that ends earliest. The rest still fits, so the plan is just as good. Repeating this argument shows that the rule is always optimal.",
+  "cost": "O(n log n) time for the sort.",
+  "trap": "Sorting by length. A short talk in the middle can block two longer ones that don't overlap each other."
+ },
+ "61": {
+  "idea": "Take the largest coin while it still fits, then move to the next.",
+  "why": "For 25, 10, 5 and 1, small coins can always be exchanged for a bigger one without using more coins. For example, two 5s make a 10, and three 10s can be replaced by 25 + 5. So a best payment uses as many of the biggest coin as possible.",
+  "cost": "O(k + number of coins returned) time for k kinds of coin.",
+  "trap": "Expecting greedy to work for every set of coins. With 9, 4 and 1, the amount 12 is paid as 9 + 1 + 1 + 1, but 4 + 4 + 4 uses fewer coins."
+ },
+ "62": {
+  "idea": "Refuelling later is never worse, as long as you can still reach the station.",
+  "why": "From the current position, look at all the stations within one tank and choose the farthest. Any other choice leaves you further back with the same full tank. If no new station is within reach and the end is too far, the trip is impossible.",
+  "cost": "O(n) time, because each station is looked at once.",
+  "trap": "Forgetting the case in which no station is reachable. The loop would then never end."
+ },
+ "63": {
+  "idea": "The cell at (r, c) moves to (c, n − 1 − r).",
+  "why": "Part (a) writes each value to its new place in a new grid. Part (b) uses two simple steps. Swapping across the diagonal moves (r, c) to (c, r), and reversing each row then moves it to (c, n − 1 − r).",
+  "cost": "O(n²) time for both. (a) uses O(n²) extra space and (b) uses O(1).",
+  "trap": "Swapping for every c instead of only <code>c &gt; r</code>. Each pair is then swapped twice, and nothing changes."
+ },
+ "64": {
+  "idea": "Peel the grid one side at a time.",
+  "why": "Walk the top row, the right column, the bottom row and the left column, and move the matching wall inward after each. The checks before the last two sides matter when a single row or column is left, because it has already been walked.",
+  "cost": "O(rows · cols) time. Apart from the output, O(1) space.",
+  "trap": "Leaving out those two checks. Values in a single remaining row or column would appear twice."
+ },
+ "65": {
+  "idea": "Handle one run at a time and jump to its end.",
+  "why": "To compress, <code>j</code> moves right until the letter changes, so <code>j - i</code> is the length of the run. To decompress, read one letter and then all the digits that follow, because a count such as 12 has more than one digit.",
+  "cost": "O(n) steps for the scanning, where n is the size of the input or the output. Repeated <code>+=</code> on strings can add extra copying.",
+  "trap": "Reading exactly one digit in <code>decompress</code>. It fails for runs of 10 or more."
+ },
+ "66": {
+  "idea": "Turn letters into 0–25, shift, and wrap around with <code>% 26</code>.",
+  "why": "<code>ord(ch) - ord(\"a\")</code> gives the letter's position. After adding the shift, <code>% 26</code> brings it back into the alphabet. In Python the result of <code>%</code> with a positive divisor is never negative, so negative shifts work too.",
+  "cost": "O(n) letters are handled.",
+  "trap": "Applying the shift to spaces and punctuation. Only a–z should change."
+ },
+ "67": {
+  "idea": "Test every position where the pattern could start.",
+  "why": "There are <code>len(text) - len(pat) + 1</code> possible starts. At each one, compare letters until one differs or the pattern ends. Moving the start by only one place each time also finds overlapping matches.",
+  "cost": "O(n·m) time in the worst case for text length n and pattern length m. It is usually much faster, because most mismatches come early.",
+  "trap": "Jumping past a match after finding it. <code>aa</code> in <code>aaa</code> appears at both 0 and 1."
+ },
+ "68": {
+  "idea": "Break the heap rule in one place only, then repair it along one path.",
+  "why": "<code>push</code> adds the item at the end and swaps it with its parent while the parent is larger. <code>pop</code> saves the top, moves the last item there, and swaps it with its smaller child until no child is smaller. The smaller child must go up so that it is no larger than its new sibling.",
+  "cost": "O(log n) time for <code>push</code> and <code>pop</code>.",
+  "trap": "Swapping with the larger child, which breaks the rule at once. Also handle popping the only item, when nothing is left to put on top."
+ },
+ "69": {
+  "idea": "The next output item is the smallest of the k front items.",
+  "why": "The heap holds one item from each list, together with the list number and its position. After popping an item, push the next one from the same list. The heap never holds more than k items.",
+  "cost": "O(N log k) time for N items in k lists, and O(k) extra space.",
+  "trap": "Pushing the front of an empty list, which raises an IndexError."
+ },
+ "70": {
+  "idea": "Sort by urgency first, and break ties by arrival number.",
+  "why": "Tuples are compared from left to right. With <code>(urgency, arrival, name)</code>, two patients with equal urgency are ordered by arrival. Arrival numbers are all different, so the names are never compared.",
+  "cost": "O(n log n) time and O(n) space.",
+  "trap": "Pushing <code>(urgency, name)</code>. Ties would come out in alphabetical order."
+ },
+ "71": {
+  "idea": "The median needs only the largest of the lower half and the smallest of the upper half.",
+  "why": "Part (a) inserts each number into a sorted list. Part (b) keeps the lower half in a max-heap, stored as negatives, and the upper half in a min-heap. Each number goes through <code>low</code> into <code>high</code>, so every value in <code>low</code> stays at most every value in <code>high</code>. If <code>high</code> becomes larger, one item moves back.",
+  "cost": "(a) O(n) per number, O(n²) in total. (b) O(log n) per number, O(n log n) in total.",
+  "trap": "Forgetting a minus sign when moving values in or out of the max-heap."
+ },
+ "72": {
+  "idea": "Count first, then find the k largest counts.",
+  "why": "Part (a) sorts all the pairs by count. Part (b) keeps a min-heap with at most k pairs. The smallest is on top, so it can be dropped when a better pair arrives. Popping gives the smallest first, so the result is reversed at the end.",
+  "cost": "For n words and d different words: (a) O(n + d log d) time. (b) O(n + d log k) time.",
+  "trap": "Pushing <code>(word, count)</code>. The heap would order by word instead of by count."
+ },
+ "73": {
+  "idea": "Words that share a beginning share the same nodes.",
+  "why": "<code>insert</code> follows the word letter by letter, making a node when one is missing, and marks the last node as the end of a word. <code>show</code> visits each child, writes its line, and then goes one level deeper into it. The <code>*</code> is needed because a word can end in the middle of a longer one.",
+  "cost": "<code>insert</code> is O(length of the word). <code>show</code> visits every node once.",
+  "trap": "Marking only leaves as words. After inserting <code>car</code> and <code>card</code>, <code>car</code> ends at a node that has a child."
+ },
+ "74": {
+  "idea": "Every node can remember how many words pass through it.",
+  "why": "<code>insert</code> adds 1 to <code>count</code> on each node along the word. The node for the last letter of the prefix was passed by exactly the words that start with it, so its count is the answer. If a letter is missing, no word has that prefix.",
+  "cost": "O(length of the word or prefix) for each call, no matter how many words are stored.",
+  "trap": "Adding to <code>count</code> only when a node is created. Later words with the same beginning would not be counted."
+ },
+ "75": {
+  "idea": "Go to the node for the prefix, then collect everything below it.",
+  "why": "Every stored word that starts with p lies below that node. The walk records a word when <code>end</code> is True and then visits the children in sorted order. A word comes before its longer versions, so the result is alphabetical.",
+  "cost": "O(length of the prefix) to get there, plus the size of the part below it.",
+  "trap": "Forgetting that the prefix itself may be a stored word. The walk starts at the prefix node, so it is included."
+ },
+ "76": {
+  "idea": "A dot can go to any child, so the search has to branch there.",
+  "why": "A normal letter leads to at most one child. A dot tries every child, and one success is enough. When the pattern ends, the current node must be the end of a stored word.",
+  "cost": "O(length of the pattern) without dots. With dots, at most the whole trie is searched.",
+  "trap": "Returning True as soon as the pattern ends. <code>ca</code> would then match although only <code>cat</code> is stored."
+ },
+ "77": {
+  "idea": "Each club has one leader, and joining clubs means linking two leaders.",
+  "why": "<code>find</code> follows the parents up to the leader. Two people are in the same club exactly when they have the same leader. If the leaders differ, one is attached to the other and the number of clubs drops by 1. Otherwise nothing changes.",
+  "cost": "Each <code>find</code> can take O(n) steps here, because the trees are not kept short. The next exercise fixes that.",
+  "trap": "Setting <code>parent[a] = b</code> instead of linking the leaders. That can split a club."
+ },
+ "78": {
+  "idea": "The number of steps depends on how high the tree becomes.",
+  "why": "With the plain rule, every join can add a level, and the tree can become one long chain. With the smart rule, a node moves one level down only when its group joins one that is at least as large. Its group then at least doubles, which can happen at most log₂ n times.",
+  "cost": "(a) Up to n − 1 steps for one <code>find</code>. (b) At most log₂ n steps.",
+  "trap": "Comparing the sizes of <code>a</code> and <code>b</code> instead of the sizes of their leaders. Only the leader's size is kept up to date."
+ },
+ "79": {
+  "idea": "A wire is extra when both ends are already in the same group.",
+  "why": "Add the wires one by one with union-find. If the two leaders are equal, a path between the points already exists, so this wire closes a loop. <code>setdefault</code> makes each new point its own leader the first time it is seen.",
+  "cost": "At most O(n) steps per <code>find</code> in this simple version. Joining by size would make it O(log n).",
+  "trap": "Checking only whether both points have been seen before. They may still be in different groups."
+ },
+ "80": {
+  "idea": "Everyone is connected at the moment when one group is left.",
+  "why": "Start with n groups. A call lowers the number only when it joins two different groups. The calls are in time order, so the first time the count reaches 1 is the earliest possible answer. With one person, everyone is already connected at time 0.",
+  "cost": "At most O(n) steps per call in this simple version.",
+  "trap": "Stopping after n − 1 calls. Calls inside one group don't reduce the number of groups."
+ },
+ "81": {
+  "idea": "Fewest roads needs a queue, and lowest cost needs a priority queue.",
+  "why": "Part (a) is breadth-first search, which reaches towns in order of the number of roads. Part (b) is Dijkstra's method. The cheapest unfinished town is final when it is popped, because any other route to it goes through a town that already costs at least as much. This needs costs that aren't negative. Old heap entries for finished towns are skipped.",
+  "cost": "(a) O(V + E) time. (b) O(E log E) time.",
+  "trap": "Using breadth-first search for part (b). Two cheap roads can cost less than one expensive road."
+ },
+ "82": {
+  "idea": "The cheapest road that joins two separate groups is always safe to take.",
+  "why": "Part (a), Kruskal, sorts all the roads and keeps those that connect different groups. Part (b), Prim, grows one group and always adds the cheapest road leading out of it. In both, a skipped road would only close a loop.",
+  "cost": "Both take O(E log E) time. With simple union-find, Kruskal can also spend O(V) steps per <code>find</code>.",
+  "trap": "In Prim, forgetting to skip roads whose other end is already done. Their cost would be added by mistake."
+ },
+ "83": {
+  "idea": "A semester contains every course whose requirements are all done.",
+  "why": "This is a topological sort done one layer at a time. When a course is finished, the counts of the courses after it go down. Those that reach 0 are ready for the next semester, not for the current one, so they go into a separate list.",
+  "cost": "O(V + E) time, plus the sorting inside each semester.",
+  "trap": "Adding a course to the current layer as soon as its count reaches 0. It would share a semester with its own requirement."
+ },
+ "84": {
+  "idea": "Start the search from all the routers at the same time.",
+  "why": "With every router in the queue at distance 0, breadth-first search spreads out evenly. The first time a cell is reached, it is from its nearest router. The output grid also serves as the visited list, because an unvisited cell is still <code>None</code>.",
+  "cost": "O(rows · cols) time and space.",
+  "trap": "Running one search per router and taking the minimum. It gives the right answer but repeats the work for each router."
+ },
+ "85": {
+  "idea": "A cheapest route uses at most V − 1 flights, so V − 1 rounds are enough.",
+  "why": "Each round tries to improve every town's price using every flight. After round i, all the best routes with at most i flights have been found. Unlike Dijkstra, no price is treated as final, so a cashback that appears later can still lower it.",
+  "cost": "O(V · E) time and O(V) space.",
+  "trap": "Using a flight from a town that hasn't been reached yet. <code>None</code> has to be checked before adding the price."
+ },
+ "86": {
+  "idea": "Each binary digit is a remainder after dividing by 2.",
+  "why": "<code>n % 2</code> gives the last bit, and <code>n // 2</code> removes it. The bits come out from right to left, so each new one is put in front. For the other direction, each new digit doubles the value so far and adds the digit. Part (b) uses <code>&amp; 1</code> and shifts for the same steps.",
+  "cost": "O(log n) digits.",
+  "trap": "Forgetting n = 0. The loop doesn't run, so the result would be an empty string."
+ },
+ "87": {
+  "idea": "Look at each bit, or jump from one 1 bit to the next.",
+  "why": "Part (a) tests the last bit and shifts. In part (b), subtracting 1 turns the lowest 1 bit into 0 and all the zeros after it into 1s. The <code>&amp;</code> with the old number therefore clears exactly that bit. The loop runs once for each 1 bit.",
+  "cost": "(a) One step per bit, about log₂ n. (b) One step per 1 bit.",
+  "trap": "Shifting inside part (b) as well. <code>n &amp;= n - 1</code> already moves on to the next 1 bit, so an extra shift would skip bits."
+ },
+ "88": {
+  "idea": "Equal numbers cancel out under XOR.",
+  "why": "Part (a) counts everything and looks for a count of 1. In part (b), the order of XOR doesn't matter, so each pair can be thought of as being next to each other. Each pair gives 0, and 0 XOR the odd value is the odd value.",
+  "cost": "O(n) time for both. (a) uses O(n) space and (b) uses O(1).",
+  "trap": "Using XOR when values appear three times. It works only when the copies come in pairs."
+ },
+ "89": {
+  "idea": "A power of two has exactly one 1 bit.",
+  "why": "<code>n &amp; (n - 1)</code> removes the lowest 1 bit. If the result is 0, there was at most one such bit. Zero has none and would pass the test, so <code>n &gt; 0</code> is needed as well.",
+  "cost": "O(1) time for ordinary integers.",
+  "trap": "Forgetting <code>n &gt; 0</code>. The function would return True for 0."
+ },
+ "90": {
+  "idea": "Bit k of the number is light k.",
+  "why": "<code>1 &lt;&lt; k</code> is a number with only bit k set. OR turns the bit on, AND with the opposite pattern turns it off, and XOR flips it. For the output, go from bit 7 down to bit 0 so that light 7 is on the left.",
+  "cost": "O(1) per operation, since there are always 8 lights.",
+  "trap": "Turning a light off with <code>^</code>. If the light is already off, XOR would turn it on."
+ },
+ "91": {
+  "idea": "Compare the first letters of what is left of both words.",
+  "why": "If they are equal, use them as a pair and solve the rest of both words. If not, at least one of them is unused, so try skipping each one and keep the better result. <code>dp[i][j]</code> stores the answer for the endings <code>a[i:]</code> and <code>b[j:]</code>. Filling from the end makes the needed cells ready.",
+  "cost": "O(n·m) time and space.",
+  "trap": "Adding 1 for a match and moving on in only one word. The same letter could then be matched twice."
+ },
+ "92": {
+  "idea": "The last step on two beginnings is an insert, a delete, a replacement, or nothing.",
+  "why": "If the last letters are equal, they cost nothing, so use the diagonal cell. Otherwise try all three edits: delete from a (<code>dp[i-1][j]</code>), insert into a (<code>dp[i][j-1]</code>), or replace (<code>dp[i-1][j-1]</code>), each plus 1. Turning a word into an empty one takes one delete per letter, which fills the edges of the table.",
+  "cost": "O(n·m) time and space.",
+  "trap": "Leaving the first row and column at 0. They must be 0, 1, 2, and so on."
+ },
+ "93": {
+  "idea": "A shorter final value leaves more room to continue climbing.",
+  "why": "Part (a) computes the longest climb that ends at each position by looking at all smaller earlier values. Part (b) keeps, for each length, the smallest possible last value. These values are increasing, so binary search finds the first one that is at least x, and x replaces it. If there is none, x makes a longer climb.",
+  "cost": "(a) O(n²) time. (b) O(n log n) time.",
+  "trap": "Reading <code>tails</code> as the climb itself. Its length is right, but its values may come from different climbs."
+ },
+ "94": {
+  "idea": "On each day, either skip it or work it and skip the day before.",
+  "why": "<code>best[i]</code> is the most you can earn in the first i days. After filling it, walk back from the end. If <code>best[i]</code> equals <code>best[i - 1]</code>, day i wasn't needed. Otherwise it was worked, so jump back two days. The days are found in reverse order.",
+  "cost": "O(n) time and space.",
+  "trap": "Moving back only one day after a worked day. That could pick two neighbouring days."
+ },
+ "95": {
+  "idea": "Choose the first piece, then cut the rest in the best way.",
+  "why": "For a board of length m, the first piece can have any length k from 1 to m, and the rest is a shorter board. Part (a) saves each answer in <code>memo</code> the first time it is computed. Part (b) computes the lengths from small to large.",
+  "cost": "O(n²) time and O(n) space for both.",
+  "trap": "Always cutting the piece with the best price per unit. The leftover length may then be worth very little."
+ },
+ "96": {
+  "idea": "Every palindrome has a centre and can be found by growing outward from it.",
+  "why": "Part (a) checks every substring. Part (b) tries each of the 2n − 1 centres: n letters and n − 1 gaps. It moves both ends outward while the letters match. The loop stops one step too far, so the palindrome is <code>s[l + 1:r]</code>. Using <code>&gt;</code> keeps the first of several equally long ones, since the centres go from left to right.",
+  "cost": "(a) O(n³) time. (b) O(n²) time.",
+  "trap": "Checking only letters as centres. Palindromes of even length, such as <code>abba</code>, are centred on a gap."
+ },
+ "97": {
+  "idea": "Store the minimum so far next to every item.",
+  "why": "Each push also adds the smaller of the new item and the old minimum to <code>mins</code>. Both stacks have the same length, so popping both returns to the earlier state, including the earlier minimum.",
+  "cost": "O(1) time for every operation, and O(n) extra space.",
+  "trap": "Keeping only one variable for the minimum. After the minimum is popped, the previous one is lost."
+ },
+ "98": {
+  "idea": "Keep the snacks in order of last use, with the oldest first.",
+  "why": "A Python dictionary remembers insertion order. Deleting a key and adding it again moves it to the end, so the end is the most recent. The first key is the least recently used one, and it is removed when the shelf is too full. In other languages, a doubly linked list plus a hash map does the same.",
+  "cost": "O(1) for each operation on average. Finding the first key can be slower after many deletions at the front of a plain dictionary.",
+  "trap": "Forgetting that <code>get</code> also counts as a use. It must refresh the snack."
+ },
+ "99": {
+  "idea": "The hash picks one bucket, so only a few pairs have to be searched.",
+  "why": "All three methods find the bucket in the same way, so they always look in the right place. Two different keys can share a bucket, and that is why each pair stores its key. <code>put</code> first looks for the key and replaces its value, and only appends when the key is new.",
+  "cost": "O(length of the key + size of the bucket). With only 8 buckets, that grows with the number of items. Real dictionaries add buckets as they fill up.",
+  "trap": "Appending in <code>put</code> without looking for the key. <code>get</code> would keep returning the old value."
+ },
+ "100": {
+  "idea": "Split each line into a command and its arguments, and handle each command separately.",
+  "why": "The list is sorted after every <code>enter</code>, so <code>sort</code> only prints it and <code>find</code> can use binary search. <code>lo</code> ends at the first position with a value of at least x, so check that it is inside the list and equals x. <code>quit</code> prints <code>bye</code> and leaves the loop.",
+  "cost": "<code>enter</code> takes O(n log n) time, <code>find</code> O(log n), and <code>stats</code> O(n).",
+  "trap": "Assuming every line has a command. An empty line gives an empty list, so <code>parts[0]</code> would fail without the check."
+ },
+ "101": {
+  "idea": "The number of times a value appears can be used as an index.",
+  "why": "Counts lie between 1 and n, so n + 1 buckets are enough. Values go into the bucket for their count in the order they first appeared, because the dictionary keeps that order. Reading the buckets from the highest count down gives the result without sorting.",
+  "cost": "O(n) time and space.",
+  "trap": "Making only <code>len(nums)</code> buckets. If all the values are equal, the count is n and needs index n."
+ },
+ "102": {
+  "idea": "Water above a position is held by the lower of the two highest walls around it.",
+  "why": "One pass from the left keeps the highest wall so far, and one pass from the right does the same. Both include the position itself, so <code>min(left, right) - h</code> is never negative. Adding this over all positions gives the total.",
+  "cost": "O(n) time and space. Two pointers can reduce the space to O(1).",
+  "trap": "Using only the neighbouring walls. A higher wall further away can hold the water."
+ },
+ "103": {
+  "idea": "Writing the length first tells you exactly how many characters belong to the string.",
+  "why": "To unpack, read digits up to the next <code>#</code>, which gives n. The next n characters are the string, whatever they contain. Then continue right after them. A <code>#</code> or a digit inside a string is never read as a marker, because it is skipped as part of the n characters.",
+  "cost": "O(total length) steps for the scanning.",
+  "trap": "Joining with a separator such as a comma. It breaks when a string contains that character."
+ },
+ "104": {
+  "idea": "A digit must be new to its row, its column and its box.",
+  "why": "Keep one set for each row, column and box. For each filled cell, look the digit up in all three sets, and add it if it is new. Integer division by 2 maps rows 0–1 to 0 and rows 2–3 to 1, so <code>(r // 2, c // 2)</code> names the box.",
+  "cost": "O(1) time here, because the board always has 16 cells. For an n × n board it is O(n²).",
+  "trap": "Treating <code>.</code> as a digit. Two blanks in one row are allowed."
+ },
+ "105": {
+  "idea": "Fix one number, then find the other two with two pointers.",
+  "why": "After sorting, fix <code>a[i]</code> and move <code>l</code> and <code>r</code> inward just as in Closest Pair. To avoid repeated triples, skip a fixed value that is equal to the previous one, and after a match move <code>l</code> past equal values. The third number is then determined, so nothing else has to be skipped.",
+  "cost": "O(n²) time after sorting.",
+  "trap": "Skipping duplicates with <code>a[i] == a[i + 1]</code>. That would miss triples such as (2, 2, 5)."
+ },
+ "106": {
+  "idea": "For each reading, the best earlier one is the smallest so far.",
+  "why": "Walk once and update the smallest value first. Then <code>v - low</code> is the best rise that ends at this reading. When v is the new smallest value, the difference is 0, which never beats a real rise.",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Subtracting the overall minimum from the overall maximum. The maximum may come before the minimum."
+ },
+ "107": {
+  "idea": "A window works when the letters other than its most common one number at most k.",
+  "why": "<code>top</code> is the highest count of one letter seen in any window so far. If the window needs more than k repaints, its left end moves once, so the window keeps its size instead of shrinking. It can only grow when <code>top</code> grows. <code>top</code> may be out of date after a letter leaves, but this is harmless, because only a higher <code>top</code> can lead to a longer answer.",
+  "cost": "O(n) time. The space is the number of different letters.",
+  "trap": "Recomputing the most common letter in every step. It is correct, but it does unnecessary work."
+ },
+ "108": {
+  "idea": "A window is a rearrangement when all its letter counts match those of the word.",
+  "why": "All windows have the same length, so one letter enters and one leaves at each step. From position <code>k - 1</code> on, a full window is available, and comparing the two lists of 26 counts decides it.",
+  "cost": "O(26·n) time, which is O(n). O(1) space for the counters.",
+  "trap": "Sorting every window. It gives the right answer but takes O(n·k log k) time."
+ },
+ "109": {
+  "idea": "Grow the window until it has everything, then shrink it as far as possible.",
+  "why": "<code>want[ch]</code> is how many more of a letter are needed. A negative number means there are spare ones. <code>missing</code> is the total number of letters still needed. It falls only when a needed letter enters and rises only when a needed letter leaves. While it is 0, the window is valid and can be shortened.",
+  "cost": "O(n + m) steps for the window. Copying a new best text costs extra, and storing its positions avoids that.",
+  "trap": "Lowering <code>missing</code> for every letter in <code>need</code>. Spare copies must not count."
+ },
+ "110": {
+  "idea": "A smaller number that comes before a larger one can never be the maximum again.",
+  "why": "The deque stores positions, and their values decrease from front to back. A new number removes all the smaller or equal ones at the back. The front is always the largest in the window. It is removed when its position falls outside.",
+  "cost": "O(n) time, because each position enters and leaves once. O(k) space.",
+  "trap": "Storing values instead of positions. You then can't tell when the front has left the window."
+ },
+ "111": {
+  "idea": "If the values are spread evenly, each bucket holds only a few.",
+  "why": "<code>int(x * n)</code> puts smaller numbers in earlier buckets, so everything in one bucket is smaller than everything in the next. Sorting each bucket and joining them in order therefore sorts the whole list. Insertion sort is fast for short lists.",
+  "cost": "O(n) time on average for evenly spread values. O(n²) in the worst case, when all of them fall into one bucket.",
+  "trap": "Using it for values outside [0, 1). The value 1.0 would need bucket n, which doesn't exist."
+ },
+ "112": {
+  "idea": "Sort by one digit at a time, starting with the ones digit.",
+  "why": "Each pass puts the numbers into 10 buckets and joins them in order. Numbers with the same digit keep their earlier order, so they stay sorted by the lower digits. After the last digit, the whole list is in order. Shorter numbers behave as if they had leading zeros.",
+  "cost": "O(d·(n + 10)) time for numbers with up to d digits, and O(n) space.",
+  "trap": "Starting with the highest digit. The later passes would destroy that order."
+ },
+ "113": {
+  "idea": "Look at the boats from the one closest to the harbour to the farthest.",
+  "why": "For each boat, compute the time it would need alone. If that is no longer than the time of the group in front, it catches up and joins that group. Otherwise it never catches up, and it becomes the front of a new group. Only the slowest time so far has to be remembered.",
+  "cost": "O(n log n) time for the sort.",
+  "trap": "Comparing speeds instead of arrival times. A faster boat may start too far behind to catch up."
+ },
+ "114": {
+  "idea": "For each height, find how far a rectangle of that height can reach on both sides.",
+  "why": "Part (a) tries each left end and keeps the lowest height while moving right. Part (b) keeps a stack with increasing heights. When a lower building arrives, every taller entry ends there, and its area is height times width. The lower building could have started where the last removed one did. The extra 0 at the end clears the stack.",
+  "cost": "(a) O(n²) time. (b) O(n) time, because each entry is pushed and popped once.",
+  "trap": "Forgetting the entries still on the stack at the end. Their rectangles reach the right edge."
+ },
+ "115": {
+  "idea": "Turning a stack over reverses the order, so the oldest item ends up on top.",
+  "why": "New items go to <code>inbox</code>. When an item is needed and <code>outbox</code> is empty, move everything over, which puts the oldest on top. While <code>outbox</code> still has items, they are older than everything in <code>inbox</code>, so nothing should be moved.",
+  "cost": "O(1) per operation on average. One <code>pop</code> can take O(n) time, but each item is moved only once.",
+  "trap": "Moving items while <code>outbox</code> isn't empty. Newer items would come out before older ones."
+ },
+ "116": {
+  "idea": "The queue moves around a fixed list and wraps at the end.",
+  "why": "<code>head</code> is the position of the oldest item, and <code>count</code> is the number of items. The next free place is <code>(head + count) % cap</code>. Popping moves <code>head</code> one place on, also with <code>% cap</code>. Nothing is ever shifted. Because <code>count</code> is stored, full and empty can be told apart.",
+  "cost": "O(1) time for each operation.",
+  "trap": "Comparing only two positions, a head and a tail. They are equal both when the queue is empty and when it is full."
+ },
+ "117": {
+  "idea": "At least one half of a rotated list is always in order.",
+  "why": "For the minimum, compare the middle with the right end. If the middle is larger, the drop lies to its right. Otherwise the minimum is the middle or lies to its left. For the search, find the half that is in order, check whether x lies between its ends, and go there or to the other half.",
+  "cost": "O(log n) time and O(1) space.",
+  "trap": "Comparing the middle with the left end when looking for the minimum. It gives the wrong side when the list isn't rotated."
+ },
+ "118": {
+  "idea": "Times are added in order, so each item's list is already sorted.",
+  "why": "<code>get</code> searches for the first entry whose time is later than the query. The entry just before it is the latest one that isn't too late. If there is no such entry, the item had no price yet, and the result is <code>None</code>.",
+  "cost": "<code>set</code> takes O(1) time on average, and <code>get</code> takes O(log n) for n entries of the item.",
+  "trap": "Returning <code>rows[lo]</code> instead of <code>rows[lo - 1]</code>. That price is set after the query time."
+ },
+ "119": {
+  "idea": "Read row by row, the whole grid is one sorted list.",
+  "why": "Number the cells from 0 to m·n − 1. Cell k is in row <code>k // n</code> and column <code>k % n</code>, where n is the number of columns. An ordinary binary search over these numbers then works.",
+  "cost": "O(log(m·n)) time and O(1) space.",
+  "trap": "Dividing by the number of rows. Each row has n cells, so both operations use the number of columns."
+ },
+ "120": {
+  "idea": "The k smallest values consist of some items from the front of a and the rest from the front of b.",
+  "why": "Take i items from a and j = k − i from b. The split is correct when each last taken item is at most the next item of the other list. If <code>a_left</code> is too large, take fewer from a. Otherwise take more. The k-th smallest value is then the larger of the two last items. The limits for i make sure that j is always valid.",
+  "cost": "O(log(min(k, length of a))) time and O(1) space.",
+  "trap": "Forgetting the edges. If nothing is taken from one list, its last item counts as −∞."
+ },
+ "121": {
+  "idea": "Every real node has a neighbour on both sides, so no case is special.",
+  "why": "The two sentinel nodes are never removed. Inserting changes four links: two in the new node and one in each neighbour. Removing connects the two neighbours to each other. <code>move_to_front</code> is a removal followed by an insertion.",
+  "cost": "O(1) time for changes. Listing the values takes O(n).",
+  "trap": "Changing <code>where.next</code> before it has been used to find the old neighbour. That neighbour's <code>prev</code> would then be set on the wrong node."
+ },
+ "122": {
+  "idea": "Make all the new nodes first, then connect them.",
+  "why": "A jump can point forward to a node that hasn't been copied yet. So the first pass creates a copy for every node and stores it in a dictionary. The second pass looks up the copy of <code>next</code> and of <code>jump</code>. The entry <code>None: None</code> handles missing links without an extra check.",
+  "cost": "O(n) time and O(n) space.",
+  "trap": "Copying <code>jump</code> directly. The new node would point back into the old list."
+ },
+ "123": {
+  "idea": "Add the digits column by column, as on paper.",
+  "why": "The ones digit comes first, so both lists start at the right column. Each column adds up to two digits and the carry. The result's digit is <code>s % 10</code>, and <code>s // 10</code> is carried on. A list that has ended counts as 0.",
+  "cost": "O(max(n, m)) time.",
+  "trap": "Stopping when both lists end. A final carry, as in 5 + 5 = 10, needs one more node."
+ },
+ "124": {
+  "idea": "After the pointers meet, the entrance is equally far from the head and from the meeting point, up to full laps.",
+  "why": "Let the entrance be a steps from the head and the meeting point b steps further on, in a loop of length c. The slow pointer has taken a + b steps and the fast one twice that, so a + b is a multiple of c. Going a more steps from the meeting point therefore ends at the entrance, just as a steps from the head does.",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Returning the value at the meeting point. It is usually not the entrance."
+ },
+ "125": {
+  "idea": "Treat each group of k nodes as a short list to be reversed.",
+  "why": "First walk k steps to check that a full group exists. Then reverse it, starting with <code>prev = after</code>, so that the group's new last node already points at the rest. The node before the group is linked to the group's new first node. The group's old first node is now its last, and it is the node before the next group.",
+  "cost": "O(n) time and O(1) extra space.",
+  "trap": "Reversing before checking the length. An incomplete last group must stay unchanged."
+ },
+ "126": {
+  "idea": "Keep two pointers a fixed distance apart.",
+  "why": "<code>front</code> starts k + 1 steps ahead. When it falls off the end, <code>back</code> is just before the node to remove, and one link change skips that node. The dummy node makes this work even when the first node has to go.",
+  "cost": "O(n) time in one pass and O(1) space.",
+  "trap": "Moving <code>front</code> only k steps ahead. <code>back</code> would then stop on the node itself, which can't unlink itself."
+ },
+ "127": {
+  "idea": "The next node is the smallest of the front nodes of all the lists.",
+  "why": "The heap holds one front node per list. After taking a node, push the one after it. The list number comes second in the tuple, and it is different for each entry in the heap. So when two values are equal, Python never tries to compare nodes.",
+  "cost": "O(N log k) time for N nodes in k lists, and O(k) extra space.",
+  "trap": "Pushing <code>(value, node)</code>. Equal values would raise a TypeError."
+ },
+ "128": {
+  "idea": "One recursive walk that returns the height is enough to answer the other questions.",
+  "why": "<code>mirror</code> swaps the two mirrored subtrees. For the diameter, the longest path whose highest point is this node has as many edges as the two child heights added together, and <code>best</code> keeps the maximum. <code>balanced</code> returns −1 as soon as something is unbalanced, and this result is passed up to the root.",
+  "cost": "O(n) time for each function.",
+  "trap": "Computing the height again at every node. That takes O(n²) time for a tall, thin tree."
+ },
+ "129": {
+  "idea": "The last node of each level is the one you can see.",
+  "why": "<code>row</code> holds one level from left to right. Its last value goes into the answer. The next level is collected in the same order, with left children first, so its last node is again the rightmost.",
+  "cost": "O(n) time. The space is the size of the widest level.",
+  "trap": "Following only the right children. If the right side is shorter, a node on the left side is visible further down."
+ },
+ "130": {
+  "idea": "Two trees are equal when their roots match and both pairs of subtrees match.",
+  "why": "If one of the two nodes is <code>None</code>, they are equal only if both are. <code>contains</code> asks whether <code>small</code> matches at this node, and if not, tries the left and then the right subtree. An empty tree is contained in every tree.",
+  "cost": "<code>same</code> takes O(size of the smaller tree) time. <code>contains</code> takes up to O(n·m).",
+  "trap": "Using <code>same</code> again for the recursive calls in <code>contains</code>. The match may start at any node further down."
+ },
+ "131": {
+  "idea": "A node needs to know only the largest value above it.",
+  "why": "Pass that value down. The node is a lookout if its own value is at least as large. Then update the maximum and continue with both children. The two branches don't influence each other, because <code>high</code> is a separate value in each call.",
+  "cost": "O(n) time. The recursion depth is the height of the tree.",
+  "trap": "Comparing only with the parent. A larger value may be further up."
+ },
+ "132": {
+  "idea": "The order in a search tree tells you where to go.",
+  "why": "An inorder walk gives the values from small to large, so the k-th visited node is the answer. The stack holds the nodes whose left side is being explored. For the meeting point, if both values are on the same side, go there. The first node where they separate, or that equals one of them, is the lowest common node.",
+  "cost": "<code>kth_smallest</code> takes O(h + k) time and <code>meeting_point</code> O(h), where h is the height.",
+  "trap": "Collecting all the values first. It works, but it always takes O(n) time."
+ },
+ "133": {
+  "idea": "A node with two children takes the value of the next larger node.",
+  "why": "With no child or only one, the other side simply replaces the node. With two, the smallest value in the right subtree is larger than everything on the left and smaller than the rest on the right. Copy it here, then delete it from the right subtree, where it has no left child.",
+  "cost": "O(h) time for a tree of height h.",
+  "trap": "Forgetting to assign the result of the recursive call. The link to the deleted node would stay."
+ },
+ "134": {
+  "idea": "The first preorder value is the root, and the inorder list shows what belongs on each side.",
+  "why": "<code>pos</code> moves through the preorder list. Each call takes the next value as its root and finds it in the inorder list. Values before it form the left subtree and values after it the right one. The left side must be built first, because its values come next in preorder.",
+  "cost": "O(n) time and space, thanks to the dictionary of positions.",
+  "trap": "Searching the inorder list with <code>index</code> at each node. That can take O(n²) time."
+ },
+ "135": {
+  "idea": "Every path has one highest node, where it bends.",
+  "why": "<code>gain(n)</code> is the best sum of a path that starts at n and goes down. A negative side is left out by using 0. At each node, the best path that bends there uses both sides. But only one side may be returned to the parent, because a path can't split.",
+  "cost": "O(n) time.",
+  "trap": "Starting <code>best</code> at 0. If all the values are negative, the answer must be the largest single value."
+ },
+ "136": {
+  "idea": "Writing down the missing children makes the preorder walk clear enough to be reversed.",
+  "why": "<code>save</code> writes a node, then its left side, then its right side, and <code>#</code> for nothing. <code>load</code> reads in the same order. A value creates a node, and the next tokens belong to its left subtree until that one is complete. Then the right one follows. <code>pos</code> is shared by all the calls.",
+  "cost": "O(n) time and space.",
+  "trap": "Leaving out the <code>#</code> marks. Different trees can then produce the same text."
+ },
+ "137": {
+  "idea": "After a partition, the pivot is in its final sorted position.",
+  "why": "The k-th largest is at index <code>len(a) - k</code> in sorted order. If the pivot lands there, it is the answer. If it lands before that index, continue on the right, and otherwise on the left. Only one side is ever searched. Taking the middle item as pivot avoids slow behaviour on sorted lists.",
+  "cost": "O(n) time on average and O(n²) in the worst case.",
+  "trap": "Using <code>k - 1</code> as the target. That is the k-th smallest value."
+ },
+ "138": {
+  "idea": "Keep the k closest points and remove the farthest when there are too many.",
+  "why": "Comparing squared distances gives the same order as comparing distances. Python's heap has the smallest item on top, so the distance is stored as a negative. The top is then the farthest point. Popping gives the farthest first, so the list is reversed at the end.",
+  "cost": "O(n log k) time and O(k) space.",
+  "trap": "Storing positive distances. The heap would then throw away the closest points."
+ },
+ "139": {
+  "idea": "Always run the task with the most repetitions left.",
+  "why": "The heap holds the remaining counts of tasks that may run now. After running, a task waits in the queue until <code>time + n</code> and then returns to the heap. All waits are equally long, so the queue is in the right order. If the heap is empty, the unit is idle, but time still passes.",
+  "cost": "O(T log 26) time for a total time T, which is O(T).",
+  "trap": "Counting idle time after the last task. The loop ends when nothing is left to run or wait."
+ },
+ "140": {
+  "idea": "Each user's posts are already in order of time, so merge them from the newest.",
+  "why": "Every post gets a number from one clock that all users share. The heap starts with the newest post of each followed user and of the user. After taking a post, push the one before it by the same user. Five steps are enough.",
+  "cost": "<code>latest</code> takes about O(f log f) time for f followed users. The other methods take O(1) on average.",
+  "trap": "Collecting and sorting all posts. It works but reads far more than is needed."
+ },
+ "141": {
+  "idea": "Search for all the words at once by walking the grid and a trie together.",
+  "why": "The trie holds all the words. A step to a cell is allowed only if some word continues with that letter, so most paths end early. When a node marks the end of a word, the word is found, but the search goes on, because a longer word may continue. Cells are unmarked on the way back.",
+  "cost": "At most O(cells · 4·3^(L−1)) steps for words of up to L letters, and usually far fewer.",
+  "trap": "Returning as soon as a word is found. With <code>car</code> and <code>card</code>, the longer word would be missed."
+ },
+ "142": {
+  "idea": "At each depth, use each different value only once as the next choice.",
+  "why": "After sorting, equal values are neighbours. <code>i &gt; start</code> means that this isn't the first choice at this depth, so an equal value would repeat the same branch. The first copy may still be followed by the second one, one level deeper. In <code>combos_once</code>, a value that is too large ends the loop, because all later ones are at least as large.",
+  "cost": "O(n·2ⁿ) time in the worst case.",
+  "trap": "Writing <code>i &gt; 0</code> instead of <code>i &gt; start</code>. It would also forbid subsets such as [2, 2]."
+ },
+ "143": {
+  "idea": "Try every starting cell and follow the word letter by letter.",
+  "why": "<code>go</code> checks that the cell is on the board, unused and holds the right letter. It marks the cell, tries the four neighbours for the next letter, and unmarks it. Unmarking matters, because another path may need this cell.",
+  "cost": "O(cells · 4·3^(L−1)) time in the worst case for a word of L letters. The recursion is L deep.",
+  "trap": "Leaving cells marked after a failed attempt. Later paths would find them blocked."
+ },
+ "144": {
+  "idea": "The first piece must be a palindrome, and the rest is a smaller problem of the same kind.",
+  "why": "From position i, try every end j. If <code>s[i:j]</code> is a palindrome, add it to the path and continue at j. Reaching the end means the whole string has been cut, so copy the path. Trying shorter first pieces first gives the required order.",
+  "cost": "O(n·2ⁿ) time in the worst case, for example when all the letters are equal.",
+  "trap": "Saving the path without copying it. All the results would end up empty."
+ },
+ "145": {
+  "idea": "Place one queen in each row and remember what it attacks.",
+  "why": "Two queens share a diagonal exactly when <code>r + c</code> or <code>r - c</code> is equal. Three sets therefore answer \"is this column safe?\" in one step. After trying a place, remove the queen from all three sets and from <code>place</code>, and try the next column.",
+  "cost": "Up to about O(n!) time, because each row has fewer safe columns than the one before.",
+  "trap": "Checking only the columns. The diagonals in both directions must be free too."
+ },
+ "146": {
+  "idea": "Choose one letter for each digit.",
+  "why": "The call for position i tries each letter of that digit and continues with the next one. When all the digits are used, the word is complete. <code>word + ch</code> makes a new string, so nothing has to be undone. The letters are tried in keypad order, which gives the required order.",
+  "cost": "O(n·4ⁿ) time in the worst case, because each digit has 3 or 4 letters.",
+  "trap": "Returning <code>[\"\"]</code> for an empty input. The exercise expects an empty list."
+ },
+ "147": {
+  "idea": "Remember the copy of every node, so each node is copied only once.",
+  "why": "<code>go</code> returns the existing copy if there is one. Otherwise it makes a copy, stores it, and only then copies the neighbours. When a neighbour leads back to this node, the stored copy is found and the recursion ends.",
+  "cost": "O(V + E) time and O(V) space.",
+  "trap": "Storing the copy after the loop over the neighbours. Two neighbours would then call each other forever."
+ },
+ "148": {
+  "idea": "Instead of following water down from every cell, climb up from each coast.",
+  "why": "Water can flow from a cell to the coast exactly when you can climb from the coast to that cell without going down. One search from all the cells on a coast finds everything that drains there. The cells in both sets are the answer.",
+  "cost": "O(rows · cols) time and space, plus the time for sorting the answer.",
+  "trap": "Using <code>&gt;</code> instead of <code>&gt;=</code>. Water also flows between cells of equal height."
+ },
+ "149": {
+  "idea": "Finding the O's that are safe is easier than finding those that are captured.",
+  "why": "An O is safe exactly when it is connected to an O on the edge. Start from all the edge O's and mark every O that can be reached. When building the new board, an O that isn't marked becomes X.",
+  "cost": "O(rows · cols) time and space.",
+  "trap": "Counting diagonal cells as connected. Only up, down, left and right count."
+ },
+ "150": {
+  "idea": "A tree with n nodes has exactly n − 1 edges and no loop.",
+  "why": "Check the number of edges first. Then join the ends of each edge. If both already have the same leader, the edge closes a loop. Without a loop, each of the n − 1 edges lowers the number of groups by 1, from n to 1, so everything is connected. <code>find</code> also shortens the path as it goes.",
+  "cost": "About O(n log n) time at most, and nearly O(n) in practice.",
+  "trap": "Checking only the number of edges. A triangle plus a separate node has 4 nodes and 3 edges, but isn't a tree."
+ },
+ "151": {
+  "idea": "Words are the points, and changing one letter is a step, so breadth-first search finds the shortest chain.",
+  "why": "Replacing one letter with <code>*</code> gives a pattern. Words with the same pattern differ in at most that letter, so the groups give all the neighbours quickly. The search counts the words in the chain, starting with 1 for <code>start</code>. The first time it reaches <code>end</code>, the chain is shortest.",
+  "cost": "O(N·L²) time to build the groups for N words of length L, plus the time to go through the neighbours.",
+  "trap": "Counting changes instead of words. The chain has one more word than it has changes."
+ },
+ "152": {
+  "idea": "Follow tickets until you are stuck, and write down the route backwards.",
+  "why": "The destinations are stored in reverse order, so <code>pop</code> takes the alphabetically smallest first. When an airport has no tickets left, nothing can follow it except what is already written down, so it goes into the route next. Loops are thereby put in at the right place. Reversing the route at the end gives the trip.",
+  "cost": "O(E log E) time for E tickets, because of the sort.",
+  "trap": "Always taking the smallest destination and adding it at once. This can end in a dead end with tickets left over."
+ },
+ "153": {
+  "idea": "The time for a path is the height of its highest cell.",
+  "why": "This is Dijkstra's method with \"maximum so far\" instead of a sum. The heap always gives the reachable cell with the lowest such value. Going on along a path never lowers the value, so the first time the goal is popped, its value is the best possible.",
+  "cost": "O(n·m·log(n·m)) time for an n × m grid.",
+  "trap": "Forgetting the height of the starting cell. You can't leave before the water has reached it."
+ },
+ "154": {
+  "idea": "After round i, the best prices with at most i flights are known.",
+  "why": "At most k stops means at most k + 1 flights, so run k + 1 rounds. Each round reads from the old prices and writes to a copy. Without the copy, a price improved in this round could be used again in the same round, which would add two flights at once.",
+  "cost": "O(k·E) time for E flights, plus the copies of n prices.",
+  "trap": "Running k rounds. Zero stops still means one flight."
+ },
+ "155": {
+  "idea": "The first difference between neighbouring words gives one rule about the alphabet.",
+  "why": "Letters after the first difference tell you nothing. If one word is the beginning of the other, the shorter one must come first, otherwise the list is contradictory. The rules form a graph, and a topological sort with a heap always takes the smallest letter that is available. If letters are left over, the rules contain a loop.",
+  "cost": "O(total number of letters) to read the words. The sort takes at most O(26 log 26) time plus one step per rule.",
+  "trap": "Counting the same rule twice in <code>indeg</code> when it is stored only once. Its letter would never become available."
+ },
+ "156": {
+  "idea": "A run that has become negative never helps the next number.",
+  "why": "The best run ending at x is either x alone or x added to the best run ending just before. <code>cur</code> stores this, and <code>best</code> keeps the highest value seen. Starting both with the first number also handles lists with only negative numbers.",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Resetting <code>cur</code> to 0 and starting <code>best</code> at 0. For a list of negative numbers, the answer would be 0."
+ },
+ "157": {
+  "idea": "Remember only the farthest position that can be reached.",
+  "why": "In <code>can_reach</code>, being at a position beyond <code>far</code> means that it can't be reached. Otherwise <code>i + x</code> may extend the range. In <code>fewest_hops</code>, all the positions up to <code>end</code> can be reached with the current number of hops. On arriving at <code>end</code>, one more hop is needed, and it can go as far as <code>far</code>.",
+  "cost": "O(n) time and O(1) space for both.",
+  "trap": "Including the last position in the loop of <code>fewest_hops</code>. It could count one hop too many."
+ },
+ "158": {
+  "idea": "If the tank runs dry between start and i, none of the stations in between can be the start.",
+  "why": "When you reached any of those stations, the tank had at least 0. Starting there with exactly 0 is no better, so it fails at the same place. The next possible start is i + 1. If the total fuel covers the total cost, a start exists, and the one that is left is correct.",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Forgetting the check of the totals. The loop always leaves some start, even when the trip is impossible."
+ },
+ "159": {
+  "idea": "The smallest card left can only be the first of its group.",
+  "why": "No smaller card is left to come before it. If it appears k times, k groups must start there, so each of the following <code>size - 1</code> values needs at least k cards. Remove them and go on with the next value.",
+  "cost": "O(n log n) time for sorting the values, and at most O(n) steps for the rest.",
+  "trap": "Checking only that the number of cards can be divided by <code>size</code>. It is necessary but not enough."
+ },
+ "160": {
+  "idea": "A piece can't end before the last appearance of any letter in it.",
+  "why": "<code>end</code> is the farthest last position of all the letters in the current piece. When i reaches <code>end</code>, none of these letters appears later, so the piece can be cut. Cutting at the first chance gives the largest number of pieces.",
+  "cost": "O(n) time. The dictionary holds one entry per different letter.",
+  "trap": "Using only the last position of the first letter. Other letters in the piece may reach further."
+ },
+ "161": {
+  "idea": "Instead of trying every choice, keep the range of possible numbers of open brackets.",
+  "why": "<code>lo</code> is the lowest and <code>hi</code> the highest number of open brackets possible. A star can lower or raise it, so the range gets wider. If <code>hi</code> is negative, there are too many closers whatever you choose. <code>lo</code> never goes below 0, because a star doesn't have to be a closer. At the end, 0 must be possible.",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Checking <code>hi == 0</code> at the end. Stars can count as nothing, so only <code>lo</code> has to be 0."
+ },
+ "162": {
+  "idea": "Go through the queries from left to right and keep the intervals that could contain them.",
+  "why": "Every interval that starts at or before the query goes onto the heap, ordered by length. If the shortest one has already ended, it can't contain this or any later query, so it can be thrown away. The top is then the answer. The results are stored by query and returned in the original order.",
+  "cost": "O((n + q) log(n + q)) time for n intervals and q queries.",
+  "trap": "Returning the answers in sorted order. They have to match the order of the queries."
+ },
+ "163": {
+  "idea": "Use the first row and the first column as notes about which lines to clear.",
+  "why": "The two lines contain values of their own, so first remember whether they had a zero. Then mark the row and the column of every other zero in them. Clear the inner cells according to the marks, and clear the first row and column last.",
+  "cost": "O(rows · cols) time and O(1) extra space.",
+  "trap": "Clearing cells as soon as a zero is found. The new zeros would then clear further rows and columns."
+ },
+ "164": {
+  "idea": "Multiply every pair of digits and add each product at the right place.",
+  "why": "Digit i of a and digit j of b affect only positions <code>i + j</code> and <code>i + j + 1</code>. Working from right to left, add what is already at the lower place, keep the last digit, and carry the rest to the left. The product has at most <code>len(a) + len(b)</code> digits. Leading zeros are removed at the end.",
+  "cost": "O(n·m) time and O(n + m) space.",
+  "trap": "Removing all the zeros when the product is 0. <code>s or \"0\"</code> puts one back."
+ },
+ "165": {
+  "idea": "The opposite corner determines the whole square.",
+  "why": "A stored point is an opposite corner when its distance from the query is the same in both directions and isn't zero. The other two corners are then <code>(x, py)</code> and <code>(px, y)</code>. Points may be stored several times, so the three counts are multiplied.",
+  "cost": "<code>add</code> takes O(1) time on average, and <code>count</code> takes O(p) for p different points.",
+  "trap": "Counting each corner once, although it was added twice. Each copy gives a different way."
+ },
+ "166": {
+  "idea": "XOR adds without carrying, and AND shows where a carry is needed.",
+  "why": "<code>a ^ b</code> is right in every bit where a and b aren't both 1. Where both are 1, a carry goes one place to the left, which is <code>(a &amp; b) &lt;&lt; 1</code>. Repeat with these two numbers until there is no carry left.",
+  "cost": "One round per carry step, so at most about as many rounds as the numbers have bits.",
+  "trap": "Updating a first and then using the new a for the carry. Both values must be computed from the old ones, as the tuple assignment does."
+ },
+ "167": {
+  "idea": "Take digits from the end of the number and add them to the end of the result.",
+  "why": "<code>r * 10 + n % 10</code> moves the earlier digits one place left and adds the new one. Work with the absolute value, because <code>%</code> and <code>//</code> act differently on negative numbers in Python. Put the sign back before checking the range.",
+  "cost": "O(number of digits) time.",
+  "trap": "Checking the range only for positive results. The limit is −2147483648 on the negative side."
+ },
+ "168": {
+  "idea": "The bits of i are the bits of <code>i // 2</code> plus its last bit.",
+  "why": "<code>i &gt;&gt; 1</code> is smaller than i, so its count is already in the table. For <code>missing</code>, XOR all the indexes and all the values. Every number in the list appears once as an index and once as a value, so it cancels. Starting with <code>len(nums)</code> includes the last index. Only the missing number is left.",
+  "cost": "O(n) time for both. <code>missing</code> uses O(1) extra space.",
+  "trap": "Starting <code>missing</code> with 0. The index n would be left out, so the result is wrong unless n is 0."
+ },
+ "169": {
+  "idea": "The first and the last house can't both be taken, so leave out one of them.",
+  "why": "Without the first house, or without the last one, the rest is an ordinary row. Every allowed choice in the circle is allowed in at least one of these two rows. In <code>line</code>, x and y are the best results up to two houses ago and up to the previous house.",
+  "cost": "O(n) time. The slices use O(n) space.",
+  "trap": "Forgetting the case with one house. Both rows would then be empty, and the answer would be 0."
+ },
+ "170": {
+  "idea": "Each successful step outward from a centre is one more palindrome.",
+  "why": "There are n centres on letters and n − 1 between letters. If the text from l to r is a palindrome and the next letters on both sides are equal, the longer text is one as well. When they differ, no longer palindrome has this centre.",
+  "cost": "O(n²) time and O(1) space.",
+  "trap": "Counting different texts instead of positions. <code>aaa</code> has 6 palindromes, although only 3 are different."
+ },
+ "171": {
+  "idea": "The first letter uses either one digit or two.",
+  "why": "<code>ways[i]</code> is the number of ways to decode everything from position i on. If the digit there is 0, no letter can start, so it stays 0. Otherwise take one digit, and also two if they form a number from 10 to 26. The end of the string counts as 1 way.",
+  "cost": "O(n) time and space.",
+  "trap": "Accepting <code>06</code> as 6. A piece can't begin with 0."
+ },
+ "172": {
+  "idea": "A very small product can become the largest when it is multiplied by a negative number.",
+  "why": "So keep both the largest and the smallest product that end at the previous number. The new ones are among x alone, <code>hi * x</code> and <code>lo * x</code>. Taking x alone also starts again after a 0.",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Updating <code>hi</code> first and then using the new value for <code>lo</code>. Compute all three candidates before changing anything."
+ },
+ "173": {
+  "idea": "The rest of the string can be split if some word fits here and what follows it can be split.",
+  "why": "<code>ok[len(s)]</code> is True, because nothing is left to split. Working backward, <code>ok[i + len(w)]</code> is already known. <code>s.startswith(w, i)</code> compares in place and is False if the word goes past the end.",
+  "cost": "O(n·w·L) time for a string of length n and w words of up to L letters.",
+  "trap": "Always taking the longest word that fits. With <code>abc</code>, <code>ab</code> and <code>cd</code>, the text <code>abcd</code> would fail."
+ },
+ "174": {
+  "idea": "Both groups must have half of the total, so look for one group with that sum.",
+  "why": "An odd total can't be halved. Otherwise keep the set of all the sums that can be made from the numbers seen so far. Each new number is either left out or added to one of these sums. Sums above the half are never useful.",
+  "cost": "O(n·S) time and O(S) space, where S is half of the total.",
+  "trap": "Adding to the set while looping over it. Python raises an error, and the same number could be used twice."
+ },
+ "175": {
+  "idea": "Your situation on each day is one of three states.",
+  "why": "<code>hold</code> means you own a share, <code>sold</code> that you sold today, and <code>rest</code> that you are free to buy. You can buy only from <code>rest</code>, which includes a sale only from yesterday's <code>sold</code> value. That gives the day of rest. At the start you can't hold a share, so <code>hold</code> is −∞.",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Updating the states one after the other. All three must use yesterday's values."
+ },
+ "176": {
+  "idea": "Handle one kind of coin after the other, so that the order doesn't matter.",
+  "why": "After the first few coins have been handled, <code>ways[a]</code> counts the combinations that use only those. For a new coin c, add the ways that use it at least once, which is <code>ways[a - c]</code>. Going upward allows the coin to be used several times.",
+  "cost": "O(amount · number of coins) time and O(amount) space.",
+  "trap": "Putting the loop over the amounts outside. It would count 1 + 2 and 2 + 1 separately."
+ },
+ "177": {
+  "idea": "Many sign choices lead to the same total, so count them together.",
+  "why": "<code>ways</code> maps each total to the number of choices that reach it. Each number leads from total t to t + x and t − x. A new dictionary is used for every step, so that each number is used exactly once. A 0 gives two choices with the same total, and both are counted.",
+  "cost": "O(n·R) time, where R is the number of different totals. Trying all the choices would take O(2ⁿ).",
+  "trap": "Changing <code>ways</code> while going through it. Totals from the same step would be used again."
+ },
+ "178": {
+  "idea": "The next letter of c comes either from a or from b.",
+  "why": "After using i letters of a and j letters of b, exactly i + j letters of c are done. So the last one is <code>c[i + j - 1]</code>. It fits if it is the last used letter of a, and the state before that was possible, or the same with b. The lengths must match first.",
+  "cost": "O(n·m) time and space.",
+  "trap": "Always taking from a when both letters fit. That choice may be wrong, so both must be checked."
+ },
+ "179": {
+  "idea": "Each letter of s is either skipped or used for the next letter of t.",
+  "why": "<code>ways[i][j]</code> is for the endings <code>s[i:]</code> and <code>t[j:]</code>. Skipping <code>s[i]</code> is always allowed. If it equals <code>t[j]</code>, using it is a second possibility, and the two counts are added. An empty rest of t can be found in exactly one way.",
+  "cost": "O(n·m) time and space.",
+  "trap": "Writing the match case as <code>=</code> instead of <code>+=</code>. The ways that skip the letter would be lost."
+ },
+ "180": {
+  "idea": "Decide the first piece of the pattern, then continue with what is left.",
+  "why": "If the pattern has ended, the text must have ended too. Without a star, the first letters must match and both move on. With a star, either skip the pair or match one letter and stay at the same pair. <code>memo</code> stores each pair (i, j), so it is solved only once.",
+  "cost": "O(n·m) time and space.",
+  "trap": "Treating <code>*</code> as \"any text\". It only repeats the letter or dot directly before it."
+ },
+ "181": {
+  "idea": "Decide which bubble is popped last, not first.",
+  "why": "When the last bubble k between two walls is popped, everything else between them is already gone, so its neighbours are the walls. The bubbles to its left and right are then two separate problems. Short ranges are solved first, because the longer ones need them. The two extra 1s are the walls at the ends.",
+  "cost": "O(n³) time and O(n²) space.",
+  "trap": "Choosing which bubble is popped first. The two sides then become neighbours and influence each other."
+ },
+ "182": {
+  "idea": "The longest path from a cell depends only on its higher neighbours.",
+  "why": "<code>go</code> returns 1 for the cell itself plus the best path from any higher neighbour. Each step goes up, so a path can't return to a cell and no visited set is needed. <code>memo</code> saves the result, so each cell is solved once.",
+  "cost": "O(rows · cols) time and space.",
+  "trap": "Allowing steps between equal values. Two equal neighbours would call each other forever."
+ },
+ "183": {
+  "idea": "Use every item that is never larger than the target.",
+  "why": "An item that is too large in one position would spoil the result, and combining can't undo it. All the others can be used safely, because the result never goes above the target. So only one question is left for each position: does some allowed item have exactly the target value there?",
+  "cost": "O(n) time and O(1) space.",
+  "trap": "Checking the three values in all the items. An item that is too large elsewhere must not count."
+ }
+}

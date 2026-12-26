@@ -9,7 +9,15 @@ async function send(path, body, keepalive) {
   return r;
 }
 const api = (path, body) => send(path, body).then(r => r.json());
-const DATA = await api("/api/data");
+const getJSON = path => fetch(path).then(r => { if (!r.ok) throw new Error(path + ": HTTP " + r.status); return r.json(); });
+
+/* On your Mac, dsa_drills.py answers /api. On a plain website (Vercel) nothing does, so online.js runs
+   Python in the browser and progress is kept in this browser only. */
+const first = await fetch("/api/state");
+if (!first.ok && first.status !== 404) throw new Error("HTTP " + first.status);
+const LOCAL = first.ok;
+const ONLINE = LOCAL ? null : await import("./online.js");
+const [DATA, WHY] = await Promise.all([LOCAL ? api("/api/data") : getJSON("problems.json").then(d => ({ ...d, ...ONLINE.settings })), getJSON("explanations.json")]);
 const PROBLEMS = DATA.problems;
 const N = PROBLEMS.length;
 const NC = DATA.nc;
@@ -53,9 +61,11 @@ $("#helpRows").innerHTML = HELP.map(r => `<tr><td><code>${esc(r[0])}</code></td>
 $("#synRows").innerHTML = SYN.map(r => `<tr><td>${esc(r[0])}</td><td class="ex">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("");
 $("#boRows").innerHTML = BIGO.map(r => `<tr><td class="ex">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
 
-/* ---------- state: progress.json, through the server ---------- */
+/* ---------- state: progress.json through the server, or this browser online ---------- */
 const UNSAVED = "dsadrills.unsaved";  // changes the server hasn't confirmed yet, kept in this browser
-let S = await api("/api/state");
+const HERE = "dsadrills.progress";    // website version: everything, kept in this browser
+const stored = () => { try { const s = JSON.parse(localStorage.getItem(HERE)); return { probs: s.probs || {}, meta: s.meta || {} }; } catch (e) { return { probs: {}, meta: {} }; } };
+let S = LOCAL ? await first.json() : stored();
 S.meta = Object.assign({ cur: 1, view: "problems", redo: {}, t: 0 }, S.meta);
 function normMeta() {
   const m = S.meta; m.redo = m.redo || {}; m.nc = m.nc || {}; m.ncFlag = m.ncFlag || {}; m.ncNote = m.ncNote || {}; m.dnote = m.dnote || {}; m.ncTime = m.ncTime || {};
@@ -72,7 +82,7 @@ function changes() {
 }
 function keepUnsaved() { try { dirty.size ? localStorage.setItem(UNSAVED, JSON.stringify(changes())) : localStorage.removeItem(UNSAVED); } catch (e) {} }
 function setSync(s) {
-  const m = { saving: ["", "Saving…", "Saving to progress.json."], saved: ["ok", "Saved", "Your code and progress are saved in progress.json on this computer."], error: ["err", "Not saved", "The local server isn't answering. Your work is kept in this browser and saves once dsa_drills.py is running again."] }[s];
+  const m = { saving: ["", "Saving…", LOCAL ? "Saving to progress.json." : "Saving in this browser."], saved: ["ok", "Saved", LOCAL ? "Your code and progress are saved in progress.json on this computer." : "Your code and progress are saved in this browser, on this device only."], error: ["err", "Not saved", LOCAL ? "The local server isn't answering. Your work is kept in this browser and saves once dsa_drills.py is running again." : "This browser isn't letting the page save. Your work will be lost when you close the page."] }[s];
   const el = $("#syncStatus"); el.className = "pill " + m[0]; el.textContent = m[1]; el.title = m[2];
 }
 function touch(key) {
@@ -80,13 +90,20 @@ function touch(key) {
   dirty.add(String(key)); keepUnsaved(); setSync("saving");
   clearTimeout(saveT); saveT = setTimeout(flush, 600);
 }
+/* Another tab may have saved other drills, so add these changes to what is stored; the newest wins. */
+function saveHere(change) {
+  const all = stored(), newer = (a, b) => (a.t || 0) >= ((b || {}).t || 0);
+  for (const [k, v] of Object.entries(change.probs)) if (newer(v, all.probs[k])) all.probs[k] = v;
+  if (change.meta && newer(change.meta, all.meta)) all.meta = change.meta;
+  localStorage.setItem(HERE, JSON.stringify(all));
+}
 async function flush() {
   clearTimeout(saveT);
   if (saving || !dirty.size) return;
   saving = true;
   const body = changes(), keys = [...dirty]; dirty.clear();
   let ok = true;
-  try { await send("/api/state", body, JSON.stringify(body).length < 20000); } catch (e) { ok = false; keys.forEach(k => dirty.add(k)); }
+  try { if (LOCAL) await send("/api/state", body, JSON.stringify(body).length < 20000); else saveHere(body); } catch (e) { ok = false; keys.forEach(k => dirty.add(k)); }
   saving = false; keepUnsaved();
   if (!ok) { setSync("error"); saveT = setTimeout(flush, 5000); }
   else if (dirty.size) flush(); else setSync("saved");
@@ -100,13 +117,20 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 /* ---------- running Python ---------- */
 let job = null;
-$("#pyStatus").className = "pill ok"; $("#pyStatus").textContent = "Python " + DATA.python;
+function pyStatus(cls, text, title) { const el = $("#pyStatus"); el.className = "pill " + cls; el.textContent = text; el.title = title || ""; }
+if (LOCAL) pyStatus("ok", "Python " + DATA.python);
+else {
+  pyStatus("", "Python loading…", "Python runs in this browser. The first visit downloads about 10 MB.");
+  ONLINE.start(DATA.helpers, v => v ? pyStatus("ok", "Python " + v, "Runs in this browser.") : pyStatus("err", "No Python", "Python couldn't load. Check your connection; Run and Check will try again."));
+}
+document.querySelectorAll(LOCAL ? ".only-web" : ".only-mac").forEach(el => el.remove());
 async function busy(kind, work) {
   job = { kind }; updateButtons();
   try { return await work(); } finally { job = null; updateButtons(); }
 }
-const runCode = (code, expr) => busy("run", () => api("/api/run", { code, expr }).catch(() => ({ out: "", val: null, err: OFFLINE })));
+const runCode = (code, expr) => busy("run", () => (LOCAL ? api("/api/run", { code, expr }) : ONLINE.run(code, expr)).catch(() => ({ out: "", val: null, err: OFFLINE })));
 const checkCode = (p, pt, code, onRow) => busy("check", async () => {
+  if (!LOCAL) return ONLINE.check(testsFor(p, pt), pt, code, onRow);
   const rd = (await send("/api/check", { id: p.id, part: pt.key, code })).body.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
   for (;;) {
@@ -122,7 +146,7 @@ const checkCode = (p, pt, code, onRow) => busy("check", async () => {
 const TRACE_MAX = DATA.traceMax;
 async function traceCode(code, expr) {
   try {
-    const r = await api("/api/trace", { code, expr });
+    const r = await (LOCAL ? api("/api/trace", { code, expr }) : ONLINE.trace(code, expr));
     r.steps.forEach(s => { s.out = r.out.slice(0, s.o); });
     return r;
   } catch (e) { return { steps: [], out: "", ret: null, err: OFFLINE, capped: false }; }
@@ -263,7 +287,7 @@ function renderBench() {
   </section>
   <section class="card out" id="outCard"><h3>Output</h3><div id="out"><div class="console"><span class="dim">Press Run to try your code, or Check to test it.</span></div></div></section>
   <section class="card trace" id="traceCard" hidden><div class="tr-h"><h3>Trace</h3><button class="btn ghost" type="button" id="traceClose">Close</button></div><div id="traceBody"></div></section>
-  <section class="card sol" id="solCard" ${revealed ? "" : "hidden"}><h3 style="margin:0 0 8px;font:700 17px var(--disp)">Solution${multi ? " (" + pt.key + ")" : ""}</h3><pre>${esc(pt.solution)}</pre><p>${p.hint}</p></section>
+  <section class="card sol" id="solCard" ${revealed ? "" : "hidden"}><h3 style="margin:0 0 8px;font:700 17px var(--disp)">Solution${multi ? " (" + pt.key + ")" : ""}</h3><pre>${esc(pt.solution)}</pre>${whyFor(p, pt)}</section>
   <section class="card"><div id="redoRow"></div>${prepFor(p.id)}</section>
   <nav class="navf" aria-label="Problem navigation"><button class="btn" id="prev" type="button" ${p.id === 1 ? "disabled" : ""}>← Previous</button><button class="btn" id="next" type="button" ${p.id === N ? "disabled" : ""}>Next →</button></nav>`;
   const ta = $("#code");
@@ -290,6 +314,12 @@ function renderBench() {
   $("#next").onclick = () => openProblem(p.id + 1);
   renderRedoRow(); renderTRow();
   updateButtons();
+}
+/* Written in advance, in explanations.json. It covers the whole drill, so with another part still to try it stays closed. */
+function whyFor(p, pt) {
+  const w = WHY[p.id], rest = p.parts.filter(x => x !== pt && !P(p.id).status[x.key]);
+  const body = `<dl class="why">${[["Key idea", w.idea], ["Why it works", w.why], ["Cost", w.cost], ["Common mistake", w.trap]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><p>${p.hint}</p><p class="by">Explanation written in advance by an AI (Claude).</p>`;
+  return rest.length ? `<details class="whyd"><summary>Explain both parts (gives away part ${rest.map(x => "(" + x.key + ")").join(", ")})</summary>${body}</details>` : body;
 }
 function renderLadder() {
   const box = $("#ladder"); if (!box) return;
@@ -362,7 +392,7 @@ async function doCheck() {
   if (job) return;
   const p = cur, pt = part, code = $("#code").value;
   const tests = testsFor(p, pt);
-  let rules = [], loadErr = null;
+  let rules = [], loadErr = null, offline = false;
   const res = new Array(tests.length).fill(null);
   const paint = final => {
     const passed = res.filter(r => r && r.ok).length;
@@ -378,7 +408,7 @@ async function doCheck() {
       const cls = !r ? "" : r.ok ? "pass" : r.skipped ? "skip" : "fail";
       let body = "";
       if (r && !r.ok) {
-        if (r.timeout) body = `<p class="tmsg">${t.perf ? "Too slow: stopped after " + DATA.speedLimit + " seconds of computing; an efficient solution needs about 0.01. Your answer may be right, but this part needs the faster approach." : "Stopped after 3 seconds — probably an infinite loop, or very slow code."}</p>`;
+        if (r.timeout) body = `<p class="tmsg">${t.perf ? "Too slow: stopped after " + DATA.speedLimit + " seconds of computing; an efficient solution needs only a small part of that. Your answer may be right, but this part needs the faster approach." : "Stopped after 3 seconds — probably an infinite loop, or very slow code."}</p>`;
         else if (r.skipped) body = `<p class="tmsg">Not run.</p>`;
         else if (r.err) body = `<p class="tmsg" style="color:var(--bad)">${esc(r.err)}</p>`;
         else body = `<div class="cmp"><div><div class="cap">Expected</div><pre>${esc(t.perf ? short(t.expect) : t.expect)}</pre></div><div><div class="cap">Your result</div><pre>${esc(t.perf ? short(r.got) : r.got)}</pre></div></div>`;
@@ -389,11 +419,12 @@ async function doCheck() {
   };
   paint(false);
   try {
-    await checkCode(p, pt, code, row => { if (row.rules) rules = row.rules; else if (row.load_err) loadErr = row.load_err; else res[row.i] = row.res; paint(false); });
+    await checkCode(p, pt, code, row => { if (row.offline) offline = true; if (row.rules) rules = row.rules; else if (row.load_err) loadErr = row.load_err; else res[row.i] = row.res; paint(false); });
   } catch (e) {
     const o = $("#out"); if (o && cur === p && part === pt) o.innerHTML = `<div class="console"><span class="er">${esc(OFFLINE)}</span></div>`;
     return;
   }
+  if (offline) { paint(true); return; }  // Python never ran, so this isn't an attempt
   const ok = !loadErr && !rules.length && res.every(r => r && r.ok);
   const st = P(p.id);
   const was = st.status[pt.key];
